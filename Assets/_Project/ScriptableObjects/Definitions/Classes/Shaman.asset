@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e3ba2f6364834943b86b6b7ec0bc026, type: 3}
+  m_Name: Shaman
+  m_EditorClassIdentifier: Empire2.ScriptableObjects::Empire2.ScriptableObjects.ClassDefinition
+  classType: 9
+  displayName: Shaman
+  description: Spiritual leaders who commune with ancestral spirits.
+  hpPerLevel: 10
+  manaPerLevel: 10
+  endurancePerLevel: 5
+  attackSpeed: 3
+  usesMana: 1
+  primaryStats: 040000000100000005000000
+  startingAbilities:
+  - {fileID: 11400000, guid: eb499011cb7242c40a31e9657852fe23, type: 2}
+  - {fileID: 11400000, guid: 01b833fecd9f3d84984a3b786d60e2cc, type: 2}
+  - {fileID: 11400000, guid: 5ad42773e5aab0c4caa24b0cf65ab8ee, type: 2}
+  - {fileID: 11400000, guid: f6f99204fbc1abf4fb0a307f946de94a, type: 2}
+  - {fileID: 11400000, guid: 0c94d69705061b9499be1699f017d99d, type: 2}
+  - {fileID: 11400000, guid: f8493f200be007b43ae3c8b0cea953d6, type: 2}

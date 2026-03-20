@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e3ba2f6364834943b86b6b7ec0bc026, type: 3}
+  m_Name: Druid
+  m_EditorClassIdentifier: Empire2.ScriptableObjects::Empire2.ScriptableObjects.ClassDefinition
+  classType: 5
+  displayName: Druid
+  description: Nature priests who command the elements and heal the wounded.
+  hpPerLevel: 8
+  manaPerLevel: 12
+  endurancePerLevel: 5
+  attackSpeed: 3
+  usesMana: 1
+  primaryStats: 0400000005000000
+  startingAbilities:
+  - {fileID: 11400000, guid: 990c1316d17097d4b934bea7dcbbc670, type: 2}
+  - {fileID: 11400000, guid: 554e0f9bfa6838546859df7fe9795e97, type: 2}
+  - {fileID: 11400000, guid: a7d12522e9a5dc342aa243bdfa4eb965, type: 2}
+  - {fileID: 11400000, guid: 740717cc0734acb41a310cb37bb3e212, type: 2}
+  - {fileID: 11400000, guid: 1fbc47bc5b2dd36498027acc4bc1f23f, type: 2}
+  - {fileID: 11400000, guid: 12fb509bc51e7c84abc16c2ecfaa3de8, type: 2}

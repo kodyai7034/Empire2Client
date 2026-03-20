@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e3ba2f6364834943b86b6b7ec0bc026, type: 3}
+  m_Name: Necromancer
+  m_EditorClassIdentifier: Empire2.ScriptableObjects::Empire2.ScriptableObjects.ClassDefinition
+  classType: 10
+  displayName: Necromancer
+  description: Dark casters who command the undead and drain life.
+  hpPerLevel: 6
+  manaPerLevel: 14
+  endurancePerLevel: 4
+  attackSpeed: 3
+  usesMana: 1
+  primaryStats: 0400000005000000
+  startingAbilities:
+  - {fileID: 11400000, guid: b5aedea376b996141897a3026658141f, type: 2}
+  - {fileID: 11400000, guid: 79725169fcde4e54da2a810a4a86b354, type: 2}
+  - {fileID: 11400000, guid: 759e6484adc7ac241ac28fcd83f8d5f1, type: 2}
+  - {fileID: 11400000, guid: 4f3534152fd9ab04c9213e5e2c2d8999, type: 2}
+  - {fileID: 11400000, guid: b31d3fecf3c0cc94294ceaababad4f24, type: 2}
+  - {fileID: 11400000, guid: 538942f7abcbadd478a21a136375dc00, type: 2}

@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 198c130cd041cd841a4c12f3b76ce652, type: 3}
+  m_Name: HighElf
+  m_EditorClassIdentifier: Empire2.ScriptableObjects::Empire2.ScriptableObjects.RaceDefinition
+  raceType: 1
+  displayName: High Elf
+  description: Noble and ancient, High Elves are masters of arcane magic.
+  baseStats:
+    strength: 55
+    stamina: 65
+    agility: 85
+    dexterity: 70
+    wisdom: 95
+    charisma: 80
+  baseHP: 25
+  baseMana: 40
+  baseEndurance: 20
+  magicResist: 0
+  fireResist: 0
+  coldResist: 0
+  poisonResist: 0
+  diseaseResist: 0
+  bonusStatPoints: 30
+  spawnPosition: {x: 0, y: 0, z: 0}
+  spawnRotationY: 0
+  modelPrefab: {fileID: 0}

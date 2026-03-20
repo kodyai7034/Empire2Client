@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce638a96f50aee44bbff03faa0df6fbc, type: 3}
+  m_Name: KelinsLucidRefrain
+  m_EditorClassIdentifier: Empire2.ScriptableObjects::Empire2.ScriptableObjects.AbilityDefinition
+  abilityName: Kelin's Lucid Refrain
+  description: A crystalline melody that sharpens the mind and restores clarity.
+  effectType: 5
+  targetType: 1
+  baseAmount: 0
+  damageType: 0
+  costType: 0
+  manaCost: 15
+  enduranceCost: 0
+  castTime: 0
+  cooldownDuration: 45
+  range: 30
+  scalingStat: 6
+  scalingRatio: 0
+  effectDuration: 120
+  tickInterval: 0
+  iconSprite: {fileID: 0}

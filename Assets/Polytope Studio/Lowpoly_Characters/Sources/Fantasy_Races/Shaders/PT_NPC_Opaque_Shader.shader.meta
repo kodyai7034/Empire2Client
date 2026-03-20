@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: 41e0933c2692adc4e900cd30f88a4b16
+ShaderImporter:
+  externalObjects: {}
+  defaultTextures:
+  - _BaseTexture: {fileID: 2800000, guid: 3d577945f17f0414097ec4011ba3a64a, type: 3}
+  nonModifiableTextures: []
+  preprocessorOverride: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 278418
+  packageName: Lowpoly Fantasy Races - MEDIEVAL FANTASY SERIES
+  packageVersion: 1.0
+  assetPath: Assets/Polytope Studio/Lowpoly_Characters/Sources/Fantasy_Races/Shaders/PT_NPC_Opaque_Shader.shader
+  uploadId: 745025

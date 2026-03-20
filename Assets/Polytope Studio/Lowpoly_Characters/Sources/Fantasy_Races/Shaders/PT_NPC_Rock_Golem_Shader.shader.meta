@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: 6fd41e48dbbf6ef4282bcfe994b8187b
+ShaderImporter:
+  externalObjects: {}
+  defaultTextures:
+  - _BaseTexture: {fileID: 2800000, guid: 4f47f92456dbd2c4c822b334ab590640, type: 3}
+  nonModifiableTextures: []
+  preprocessorOverride: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 278418
+  packageName: Lowpoly Fantasy Races - MEDIEVAL FANTASY SERIES
+  packageVersion: 1.0
+  assetPath: Assets/Polytope Studio/Lowpoly_Characters/Sources/Fantasy_Races/Shaders/PT_NPC_Rock_Golem_Shader.shader
+  uploadId: 745025

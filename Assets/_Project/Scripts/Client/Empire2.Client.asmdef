@@ -1,0 +1,20 @@
+{
+    "name": "Empire2.Client",
+    "rootNamespace": "Empire2.Client",
+    "references": [
+        "Mirror",
+        "Empire2.Shared",
+        "Empire2.NetworkBehaviours",
+        "Empire2.ScriptableObjects",
+        "Unity.ugui"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e3ba2f6364834943b86b6b7ec0bc026, type: 3}
+  m_Name: Warrior
+  m_EditorClassIdentifier: Empire2.ScriptableObjects::Empire2.ScriptableObjects.ClassDefinition
+  classType: 0
+  displayName: Warrior
+  description: Masters of melee combat, Warriors can wear any armor and wield any
+    weapon.
+  hpPerLevel: 14
+  manaPerLevel: 0
+  endurancePerLevel: 8
+  attackSpeed: 3
+  usesMana: 0
+  primaryStats: 0000000001000000
+  startingAbilities:
+  - {fileID: 11400000, guid: bf235d23e7f9b3c4fb8d9782c96b0d73, type: 2}
+  - {fileID: 11400000, guid: abee65f793f383743977da7582ec09f3, type: 2}
+  - {fileID: 11400000, guid: f1cff3fc5ca008940befb8ab05d5615c, type: 2}
+  - {fileID: 11400000, guid: 59470604a8897534b8c3d034728b5e95, type: 2}
+  - {fileID: 11400000, guid: 64164888847d8804a90d98a7b1589308, type: 2}

@@ -1,0 +1,26 @@
+{
+    "name": "Empire2.Editor",
+    "rootNamespace": "",
+    "references": [
+        "Mirror",
+        "Mirror.Components",
+        "Empire2.Shared",
+        "Empire2.NetworkBehaviours",
+        "Empire2.ScriptableObjects",
+        "Mirror.Transports",
+        "kcp2k",
+        "Unity.ugui",
+        "Empire2.Client"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

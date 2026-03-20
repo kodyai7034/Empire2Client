@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e3ba2f6364834943b86b6b7ec0bc026, type: 3}
+  m_Name: Berserker
+  m_EditorClassIdentifier: Empire2.ScriptableObjects::Empire2.ScriptableObjects.ClassDefinition
+  classType: 15
+  displayName: Berserker
+  description: Frenzied warriors who grow more dangerous as battle rages.
+  hpPerLevel: 14
+  manaPerLevel: 0
+  endurancePerLevel: 8
+  attackSpeed: 3
+  usesMana: 0
+  primaryStats: 0000000001000000
+  startingAbilities:
+  - {fileID: 11400000, guid: 4adef21aba0990d4ab624ae764ff7635, type: 2}
+  - {fileID: 11400000, guid: a15c722ad47719541b36ecce68847cb1, type: 2}
+  - {fileID: 11400000, guid: 5097a3f4070199c448e7477ba79a54d4, type: 2}
+  - {fileID: 11400000, guid: 91a84ff2ee94fe24f9ee4cbb67702af1, type: 2}
+  - {fileID: 11400000, guid: 52291e390bef1b94cbfea83a8b4afd20, type: 2}

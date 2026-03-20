@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce638a96f50aee44bbff03faa0df6fbc, type: 3}
+  m_Name: DreadfulPresence
+  m_EditorClassIdentifier: Empire2.ScriptableObjects::Empire2.ScriptableObjects.AbilityDefinition
+  abilityName: Dreadful Presence
+  description: Emanates an aura of terror that forces the target to face you.
+  effectType: 7
+  targetType: 0
+  baseAmount: 0
+  damageType: 0
+  costType: 2
+  manaCost: 0
+  enduranceCost: 0
+  castTime: 0
+  cooldownDuration: 6
+  range: 15
+  scalingStat: 6
+  scalingRatio: 0
+  effectDuration: 0
+  tickInterval: 0
+  iconSprite: {fileID: 0}

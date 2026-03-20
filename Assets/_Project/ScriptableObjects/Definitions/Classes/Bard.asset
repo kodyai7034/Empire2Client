@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e3ba2f6364834943b86b6b7ec0bc026, type: 3}
+  m_Name: Bard
+  m_EditorClassIdentifier: Empire2.ScriptableObjects::Empire2.ScriptableObjects.ClassDefinition
+  classType: 7
+  displayName: Bard
+  description: Jack-of-all-trades who weave songs of power.
+  hpPerLevel: 10
+  manaPerLevel: 6
+  endurancePerLevel: 7
+  attackSpeed: 3
+  usesMana: 1
+  primaryStats: 0500000003000000
+  startingAbilities:
+  - {fileID: 11400000, guid: 2fbe57dd4634dfd4b881cb4f6719f1e3, type: 2}
+  - {fileID: 11400000, guid: 378dbe778fe99534ebbec87bc8267ebd, type: 2}
+  - {fileID: 11400000, guid: c33172b92dcb4804b9069bdc9ef9d571, type: 2}
+  - {fileID: 11400000, guid: 9be6be89bc19c9b4c9eb17538a6808cc, type: 2}
+  - {fileID: 11400000, guid: fe3d4dc882f98e540b1fb1c095ec2f87, type: 2}
+  - {fileID: 11400000, guid: d6376c975e1eaf74a9d2dcc09d05b50e, type: 2}

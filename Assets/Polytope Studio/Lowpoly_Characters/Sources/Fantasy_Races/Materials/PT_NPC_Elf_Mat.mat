@@ -1,0 +1,111 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: PT_NPC_Elf_Mat
+  m_Shader: {fileID: 4800000, guid: 5fdb92501eac48d4a87329098a14e790, type: 3}
+  m_ValidKeywords: []
+  m_InvalidKeywords:
+  - _METALICON_ON
+  - _SMOOTHNESSON_ON
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _COATOFARMSMASK:
+        m_Texture: {fileID: 2800000, guid: 7d0e1d7f7b2d33a4e9ac7321181fe22d, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _TextureSample0:
+        m_Texture: {fileID: 2800000, guid: 6bb85a5d9f66498428d452f1d30c189c, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _TextureSample2:
+        m_Texture: {fileID: 2800000, guid: f7390e40451b1494fbe67eb39e53d4ec, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _texcoord:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _texcoord2:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - unity_Lightmaps:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - unity_LightmapsInd:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - unity_ShadowMasks:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AlphaCutoff: 0.5
+    - _EYESSMOOTHNESS: 0.7
+    - _EnvironmentReflections: 1
+    - _HAIRSMOOTHNESS: 0.574
+    - _LEATHER1SMOOTHNESS: 0.3
+    - _LEATHER2SMOOTHNESS: 0.3
+    - _LEATHER3SMOOTHNESS: 0.3
+    - _LEATHER4SMOOTHNES: 0.3
+    - _LEATHER4SMOOTHNESS: 0.3
+    - _LIPSSMOOTHNESS: 0.4
+    - _METAL1METALLIC: 0.66
+    - _METAL1SMOOTHNESS: 0.657
+    - _METAL2METALLIC: 0.688
+    - _METAL2SMOOTHNESS: 0.694
+    - _METAL3METALLIC: 0.609
+    - _METAL3SMOOTHNESS: 0.634
+    - _METAL4METALLIC: 0.64
+    - _METAL4SMOOTHNESS: 0.636
+    - _MetalicOn: 1
+    - _OCCLUSION: 0
+    - _OTHERSMOOTHNESS: 0.642
+    - _QueueControl: 0
+    - _QueueOffset: 0
+    - _ReceiveShadows: 1
+    - _SCLERASMOOTHNESS: 0.5
+    - _SKINSMOOTHNESS: 0.538
+    - _SmoothnessOn: 1
+    - _SpecularHighlights: 1
+    - __dirty: 0
+    m_Colors:
+    - _CLOTH1COLOR: {r: 0.043396197, g: 0.19999999, b: 0.051161785, a: 0}
+    - _CLOTH2COLOR: {r: 0.026575714, g: 0.13962269, b: 0.02186543, a: 0}
+    - _CLOTH3COLOR: {r: 0.22264141, g: 0.17037785, b: 0.07855461, a: 0}
+    - _CLOTH4COLOR: {r: 0.07908147, g: 0.10943389, b: 0.108733445, a: 0}
+    - _COATOFARMSCOLOR: {r: 0.6377357, g: 0.48973292, b: 0.48973292, a: 0}
+    - _EYESCOLOR: {r: 0.0734529, g: 0.1320755, b: 0.05046281, a: 1}
+    - _EmissionColor: {r: 1, g: 1, b: 1, a: 1}
+    - _FEATHERS1COLOR: {r: 0.7735849, g: 0.492613, b: 0.492613, a: 0}
+    - _FEATHERS2COLOR: {r: 0.5471698, g: 0.42204747, b: 0.22196509, a: 0}
+    - _HAIRCOLOR: {r: 0.690566, g: 0.5933042, b: 0.3843716, a: 0}
+    - _LEATHER1COLOR: {r: 0.4811321, g: 0.2041155, b: 0.08851016, a: 1}
+    - _LEATHER2COLOR: {r: 0.4245283, g: 0.190437, b: 0.09011215, a: 1}
+    - _LEATHER3COLOR: {r: 0.5396226, g: 0.15594313, b: 0.0111997025, a: 1}
+    - _LEATHER4COLOR: {r: 0.1698113, g: 0.04637412, b: 0.02963688, a: 1}
+    - _LIPSCOLOR: {r: 0.6830188, g: 0.20694607, b: 0.16366674, a: 0}
+    - _METAL1COLOR: {r: 1, g: 1, b: 1, a: 0}
+    - _METAL2COLOR: {r: 0.93962264, g: 0.31025267, b: 0.31025267, a: 0}
+    - _METAL3COLOR: {r: 0.48339614, g: 0.5999999, b: 0.5188547, a: 0}
+    - _METAL4COLOR: {r: 0.85660374, g: 0.6912687, b: 0.52204335, a: 0}
+    - _OTHERCOLOR: {r: 0.5471698, g: 0.5471698, b: 0.5471698, a: 0}
+    - _SCLERACOLOR: {r: 1, g: 1, b: 1, a: 0}
+    - _SKINCOLOR: {r: 0.83396226, g: 0.6461896, b: 0.55230325, a: 0}
+  m_BuildTextureStacks: []

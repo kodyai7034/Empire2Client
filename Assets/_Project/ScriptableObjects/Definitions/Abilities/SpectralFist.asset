@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce638a96f50aee44bbff03faa0df6fbc, type: 3}
+  m_Name: SpectralFist
+  m_EditorClassIdentifier: Empire2.ScriptableObjects::Empire2.ScriptableObjects.AbilityDefinition
+  abilityName: Spectral Fist
+  description: Hurls a fist of spiritual energy at the target.
+  effectType: 0
+  targetType: 0
+  baseAmount: 30
+  damageType: 0
+  costType: 0
+  manaCost: 20
+  enduranceCost: 0
+  castTime: 2
+  cooldownDuration: 8
+  range: 30
+  scalingStat: 5
+  scalingRatio: 1
+  effectDuration: 0
+  tickInterval: 0
+  iconSprite: {fileID: 0}

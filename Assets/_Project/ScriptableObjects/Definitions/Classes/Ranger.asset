@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e3ba2f6364834943b86b6b7ec0bc026, type: 3}
+  m_Name: Ranger
+  m_EditorClassIdentifier: Empire2.ScriptableObjects::Empire2.ScriptableObjects.ClassDefinition
+  classType: 3
+  displayName: Ranger
+  description: Skilled trackers and archers at home in the wilderness.
+  hpPerLevel: 12
+  manaPerLevel: 6
+  endurancePerLevel: 7
+  attackSpeed: 3
+  usesMana: 1
+  primaryStats: 020000000300000004000000
+  startingAbilities:
+  - {fileID: 11400000, guid: 7022c93c3e71cf44fb68accbe1511bf0, type: 2}
+  - {fileID: 11400000, guid: 94930e987769ae84c8559f1bb05f2bd8, type: 2}
+  - {fileID: 11400000, guid: 73a6b0097b1a4754dba2ea3a04dce79d, type: 2}
+  - {fileID: 11400000, guid: 2aa64bf1a4c9d42458a3128c9aba0db5, type: 2}
+  - {fileID: 11400000, guid: 434399b0457ab4c48a6eb7a023485ca9, type: 2}

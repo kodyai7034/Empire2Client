@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: fed98729384c96b4f94489969e367e0d
+ShaderImporter:
+  externalObjects: {}
+  defaultTextures:
+  - _BaseTexture: {fileID: 2800000, guid: 2e59044c1f9e4cf40b63c7dab120b1ad, type: 3}
+  nonModifiableTextures: []
+  preprocessorOverride: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 278418
+  packageName: Lowpoly Fantasy Races - MEDIEVAL FANTASY SERIES
+  packageVersion: 1.0
+  assetPath: Assets/Polytope Studio/Lowpoly_Characters/Sources/Fantasy_Races/Shaders/PT_NPC_Foliage_Shader.shader
+  uploadId: 745025

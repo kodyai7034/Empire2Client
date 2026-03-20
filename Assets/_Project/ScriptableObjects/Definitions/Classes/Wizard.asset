@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e3ba2f6364834943b86b6b7ec0bc026, type: 3}
+  m_Name: Wizard
+  m_EditorClassIdentifier: Empire2.ScriptableObjects::Empire2.ScriptableObjects.ClassDefinition
+  classType: 11
+  displayName: Wizard
+  description: Masters of destructive arcane magic.
+  hpPerLevel: 6
+  manaPerLevel: 14
+  endurancePerLevel: 4
+  attackSpeed: 3
+  usesMana: 1
+  primaryStats: 04000000
+  startingAbilities:
+  - {fileID: 11400000, guid: c386930d722bbbf499c75504425b1a89, type: 2}
+  - {fileID: 11400000, guid: fe37f0f4e11322b49866066adb2c2414, type: 2}
+  - {fileID: 11400000, guid: 083c16b35a7d85941801c078b83b5ce5, type: 2}
+  - {fileID: 11400000, guid: 1bbaf10a5d57a59488bc8501911dde80, type: 2}
+  - {fileID: 11400000, guid: 2e897ee8bcc3cdf4c84557d8e802796b, type: 2}
+  - {fileID: 11400000, guid: 39a3677f12d4cf74aa0fdb4ed148bb4e, type: 2}

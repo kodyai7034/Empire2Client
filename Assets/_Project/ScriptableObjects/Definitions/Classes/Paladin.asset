@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e3ba2f6364834943b86b6b7ec0bc026, type: 3}
+  m_Name: Paladin
+  m_EditorClassIdentifier: Empire2.ScriptableObjects::Empire2.ScriptableObjects.ClassDefinition
+  classType: 2
+  displayName: Paladin
+  description: Holy warriors combining martial prowess with divine magic.
+  hpPerLevel: 12
+  manaPerLevel: 8
+  endurancePerLevel: 6
+  attackSpeed: 3
+  usesMana: 1
+  primaryStats: 000000000100000004000000
+  startingAbilities:
+  - {fileID: 11400000, guid: f1655c6b689669e44965ba016b5105cb, type: 2}
+  - {fileID: 11400000, guid: 3103dfb5f5963274197ebcf000cf444b, type: 2}
+  - {fileID: 11400000, guid: 44eec6a229f9dee4ba93741c890777ec, type: 2}
+  - {fileID: 11400000, guid: 8fae451eaeb72474fa99ceea064ccf88, type: 2}
+  - {fileID: 11400000, guid: 88cd17981ba87bb46a34706699fcf379, type: 2}

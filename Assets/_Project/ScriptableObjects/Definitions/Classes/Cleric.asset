@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e3ba2f6364834943b86b6b7ec0bc026, type: 3}
+  m_Name: Cleric
+  m_EditorClassIdentifier: Empire2.ScriptableObjects::Empire2.ScriptableObjects.ClassDefinition
+  classType: 1
+  displayName: Cleric
+  description: Divine healers and protectors, Clerics channel the power of the gods.
+  hpPerLevel: 10
+  manaPerLevel: 12
+  endurancePerLevel: 5
+  attackSpeed: 3
+  usesMana: 1
+  primaryStats: 0400000001000000
+  startingAbilities:
+  - {fileID: 11400000, guid: 966404bade307cc409dd7fabc017302e, type: 2}
+  - {fileID: 11400000, guid: d83864a25d68a9e44a342f57e6628d6c, type: 2}
+  - {fileID: 11400000, guid: ec514f27bd78f774ea0bf57129f274cb, type: 2}
+  - {fileID: 11400000, guid: f21c815afb477684bbf9af4505edaecb, type: 2}
+  - {fileID: 11400000, guid: 914b05f660acc50448fe6f31b935338b, type: 2}
+  - {fileID: 11400000, guid: 4170b260f8d26a949991d3a5caecaf4b, type: 2}

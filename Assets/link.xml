@@ -1,0 +1,43 @@
+<linker>
+    <!-- Preserve System.Security.Cryptography for JWT validation (ES256 + HS256) -->
+    <assembly fullname="System.Security.Cryptography.Algorithms" preserve="all"/>
+    <assembly fullname="System.Security.Cryptography.Primitives" preserve="all"/>
+    <assembly fullname="System.Security.Cryptography.Cng" preserve="all"/>
+    <assembly fullname="System.Security.Cryptography.Csp" preserve="all"/>
+    <assembly fullname="mscorlib">
+        <type fullname="System.Security.Cryptography.*" preserve="all"/>
+    </assembly>
+    <assembly fullname="System.Core">
+        <type fullname="System.Security.Cryptography.*" preserve="all"/>
+    </assembly>
+
+    <!-- Preserve reflection for SetPrivateField pattern -->
+    <assembly fullname="mscorlib">
+        <type fullname="System.Reflection.*" preserve="all"/>
+        <type fullname="System.Enum" preserve="all"/>
+    </assembly>
+
+    <!-- Preserve Mirror networking types -->
+    <assembly fullname="Mirror" preserve="all"/>
+    <assembly fullname="Mirror.Components" preserve="all"/>
+    <assembly fullname="Mirror.Transports" preserve="all"/>
+    <assembly fullname="kcp2k" preserve="all"/>
+
+    <!-- Preserve game assemblies (prevent stripping of NetworkMessages, SyncVars, RPCs) -->
+    <assembly fullname="Empire2.Shared" preserve="all"/>
+    <assembly fullname="Empire2.NetworkBehaviours" preserve="all"/>
+    <assembly fullname="Empire2.Server" preserve="all"/>
+    <assembly fullname="Empire2.Client" preserve="all"/>
+    <assembly fullname="Empire2.ScriptableObjects" preserve="all"/>
+
+    <!-- Preserve enum types used with Enum.GetValues -->
+    <assembly fullname="Empire2.Shared">
+        <type fullname="Empire2.Shared.Data.ChatChannel" preserve="all"/>
+        <type fullname="Empire2.Shared.Data.RaceType" preserve="all"/>
+        <type fullname="Empire2.Shared.Data.ClassType" preserve="all"/>
+        <type fullname="Empire2.Shared.Data.EntityState" preserve="all"/>
+        <type fullname="Empire2.Shared.Data.EquipSlot" preserve="all"/>
+        <type fullname="Empire2.Shared.Data.ItemType" preserve="all"/>
+        <type fullname="Empire2.Shared.Data.ItemRarity" preserve="all"/>
+    </assembly>
+</linker>
