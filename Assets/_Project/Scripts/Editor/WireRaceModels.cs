@@ -44,7 +44,7 @@ public static class WireRaceModels
         var scene = EditorSceneManager.OpenScene("Assets/_Project/Scenes/CharacterSelect.unity");
 
         // Find CharacterCreateUI
-        var createUI = Object.FindObjectOfType<Empire2.Client.UI.CharacterCreateUI>();
+        var createUI = Object.FindFirstObjectByType<Empire2.Client.UI.CharacterCreateUI>();
         if (createUI == null)
         {
             Debug.LogError("[WireRaceModels] CharacterCreateUI not found in scene!");

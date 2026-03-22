@@ -19,7 +19,6 @@ namespace Empire2.Client.UI
 
         [Header("Model Preview")]
         [SerializeField] private Transform modelSpawnPoint;
-        [SerializeField] private GameObject[] raceModelPrefabs;
         [SerializeField] private RuntimeAnimatorController idleAnimatorController;
         [SerializeField] private float modelRotateSpeed = 30f;
 
@@ -134,7 +133,7 @@ namespace Empire2.Client.UI
                     characterSlots[i].colors = colors;
                 }
 
-                SpawnModel(characters[index].race);
+                SpawnModel(characters[index].race, characters[index].classType);
             }
             else
             {
@@ -151,18 +150,22 @@ namespace Empire2.Client.UI
             }
         }
 
-        private void SpawnModel(RaceType race)
+        private void SpawnModel(RaceType race, ClassType classType = ClassType.Warrior)
         {
             if (currentModel != null)
                 Destroy(currentModel);
 
-            int index = (int)race;
-            if (raceModelPrefabs == null || index >= raceModelPrefabs.Length || raceModelPrefabs[index] == null)
-                return;
+            var raceDef = Empire2.ScriptableObjects.GameDatabases.Instance?.raceDatabase?.GetRace(race);
+            if (raceDef == null) return;
+
+            // Use class-specific model if available (warriors get plate, casters get robes, etc.)
+            var prefab = raceDef.GetModelForClass(classType);
+            if (prefab == null) prefab = raceDef.modelPrefab;
+            if (prefab == null) return;
 
             var pos = modelSpawnPoint != null ? modelSpawnPoint.position : Vector3.zero;
             var rot = modelSpawnPoint != null ? modelSpawnPoint.rotation : Quaternion.identity;
-            currentModel = Instantiate(raceModelPrefabs[index], pos, rot);
+            currentModel = Instantiate(prefab, pos, rot);
 
             if (idleAnimatorController != null)
             {

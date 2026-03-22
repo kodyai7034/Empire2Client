@@ -42,6 +42,54 @@ namespace Empire2.Client
             }
             Instance = this;
             DontDestroyOnLoad(gameObject);
+            EnsureEventSystem();
+            EnsureServices();
+        }
+
+        /// <summary>
+        /// Creates a persistent EventSystem if none exists.
+        /// Owned by ClientStateManager so it survives scene transitions.
+        /// No scene should bake its own EventSystem — this is the single source.
+        /// </summary>
+        private void EnsureEventSystem()
+        {
+            if (FindAnyObjectByType<UnityEngine.EventSystems.EventSystem>() != null)
+                return;
+
+            var esObj = new GameObject("EventSystem");
+            esObj.transform.SetParent(transform);
+            esObj.AddComponent<UnityEngine.EventSystems.EventSystem>();
+            esObj.AddComponent<UnityEngine.EventSystems.StandaloneInputModule>();
+        }
+
+        /// <summary>
+        /// Ensures all client services exist. These register NetworkClient handlers
+        /// that must be in place before any server messages arrive.
+        /// Primary mechanism is scene-baking (CreateOfflineScene.cs). This is the safety net.
+        /// </summary>
+        private void EnsureServices()
+        {
+            // Services that should be baked into the Offline scene
+            EnsureService<ClientInventoryService>("ClientInventoryService");
+            EnsureService<ClientGroupService>("ClientGroupService");
+            EnsureService<ClientQuestService>("ClientQuestService");
+            EnsureService<ClientWeatherService>("ClientWeatherService");
+
+            // Services for gameplay messages (guild, trade, social, shop, crafting)
+            EnsureService<ClientGuildService>("ClientGuildService");
+            EnsureService<ClientTradeService>("ClientTradeService");
+            EnsureService<ClientSocialService>("ClientSocialService");
+            EnsureService<ClientShopService>("ClientShopService");
+            EnsureService<ClientCraftingService>("ClientCraftingService");
+            EnsureService<ClientCorpseService>("ClientCorpseService");
+        }
+
+        private void EnsureService<T>(string name) where T : MonoBehaviour
+        {
+            if (FindAnyObjectByType<T>() != null) return;
+            var obj = new GameObject(name);
+            obj.AddComponent<T>();
+            Debug.LogWarning($"[ClientState] Runtime-created missing service: {name}. Update CreateOfflineScene.cs.");
         }
 
         private void Start()
@@ -159,15 +207,17 @@ namespace Empire2.Client
             // Hide Offline scene visuals
             EnableOffline(false);
 
+            // Create gameplay UI BEFORE signaling ready — in host mode, Mirror
+            // processes SceneReadyMessage synchronously, so LocalPlayerSpawnedEvent
+            // fires before this method returns. HUD must exist to receive it.
+            GameplayUIManager.Instance?.CreateGameplayUI();
+
             // Tell Mirror we're ready — this triggers SpawnObserversForConnection
             // which sends spawn messages for all existing entities (mobs)
             NetworkClient.Ready();
 
             // Tell the server we're ready for player spawn
             NetworkClient.Send(new SceneReadyMessage());
-
-            // Create gameplay UI (HUD, Chat, Target) — follows the player, not the scene
-            GameplayUIManager.Instance?.CreateGameplayUI();
 
             SetState(ClientState.InWorld);
             Debug.Log("[ClientState] World loaded. Client ready. Entering game.");

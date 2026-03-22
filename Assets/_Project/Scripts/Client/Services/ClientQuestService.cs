@@ -37,10 +37,7 @@ namespace Empire2.Client.Services
             }
             Instance = this;
             DontDestroyOnLoad(gameObject);
-        }
 
-        private void Start()
-        {
             NetworkClient.RegisterHandler<QuestLogSyncMessage>(HandleQuestLogSync);
             NetworkClient.RegisterHandler<QuestProgressUpdateMessage>(HandleProgressUpdate);
             NetworkClient.RegisterHandler<QuestOfferMessage>(HandleQuestOffer);

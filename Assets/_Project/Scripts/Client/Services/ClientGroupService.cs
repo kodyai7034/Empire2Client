@@ -35,10 +35,7 @@ namespace Empire2.Client.Services
             }
             Instance = this;
             DontDestroyOnLoad(gameObject);
-        }
 
-        private void Start()
-        {
             NetworkClient.RegisterHandler<GroupRosterMessage>(HandleRoster);
             NetworkClient.RegisterHandler<GroupInviteMessage>(HandleInvite);
             NetworkClient.RegisterHandler<GroupDisbandedMessage>(HandleDisbanded);

@@ -9,7 +9,7 @@ public static class TerrainTextureSetup
     {
         var scene = EditorSceneManager.OpenScene("Assets/_Project/Scenes/World.unity");
 
-        var terrain = Object.FindObjectOfType<Terrain>();
+        var terrain = Object.FindFirstObjectByType<Terrain>();
         if (terrain == null)
         {
             Debug.LogError("[TerrainTex] No terrain found!");

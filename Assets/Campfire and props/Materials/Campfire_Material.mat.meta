@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 5eb31917ed45a5545b151e3475416207
+timeCreated: 1499283299
+licenseType: Store
+NativeFormatImporter:
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 96157
+  packageName: Campfire & props
+  packageVersion: 1.0
+  assetPath: Assets/Campfire and props/Materials/Campfire_Material.mat
+  uploadId: 191423

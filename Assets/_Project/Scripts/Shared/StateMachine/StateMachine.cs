@@ -13,7 +13,7 @@ namespace Empire2.Shared.StateMachine
     ///   var sm = new StateMachine&lt;EntityState&gt;(EntityState.Idle);
     ///   sm.AddTransition(EntityState.Idle, EntityState.Moving);
     ///   sm.SetActionPermissions(EntityState.Idle, EntityAction.Move, EntityAction.Attack);
-    ///   sm.OnEnter(EntityState.Moving, () =&gt; Debug.Log("started moving"));
+    ///   sm.OnEnter(EntityState.Moving, (old, cur) =&gt; Debug.Log("started moving"));
     ///   sm.TryTransition(EntityState.Moving); // returns true, fires callbacks
     ///   sm.CanPerformAction(EntityAction.Move); // checks current state's permissions
     /// </summary>
@@ -21,10 +21,13 @@ namespace Empire2.Shared.StateMachine
     {
         public TState CurrentState { get; private set; }
 
+        /// <summary>Callback for logging errors in callbacks (set by host, e.g. Debug.LogException).</summary>
+        public Action<Exception> OnCallbackError { get; set; }
+
         private readonly Dictionary<TState, HashSet<TState>> transitions = new();
         private readonly Dictionary<TState, HashSet<EntityAction>> actionPermissions = new();
-        private readonly Dictionary<TState, Action> enterCallbacks = new();
-        private readonly Dictionary<TState, Action> exitCallbacks = new();
+        private readonly Dictionary<TState, Action<TState, TState>> enterCallbacks = new();
+        private readonly Dictionary<TState, Action<TState, TState>> exitCallbacks = new();
 
         private bool isTransitioning;
         private readonly Queue<TState> pendingTransitions = new();
@@ -53,8 +56,8 @@ namespace Empire2.Shared.StateMachine
             actionPermissions[state] = new HashSet<EntityAction>(actions);
         }
 
-        /// <summary>Register a callback that fires when entering a state. Multiple callbacks stack.</summary>
-        public void OnEnter(TState state, Action callback)
+        /// <summary>Register a callback that fires when entering a state. Receives (oldState, newState).</summary>
+        public void OnEnter(TState state, Action<TState, TState> callback)
         {
             if (enterCallbacks.TryGetValue(state, out var existing))
                 enterCallbacks[state] = existing + callback;
@@ -62,13 +65,25 @@ namespace Empire2.Shared.StateMachine
                 enterCallbacks[state] = callback;
         }
 
-        /// <summary>Register a callback that fires when exiting a state. Multiple callbacks stack.</summary>
-        public void OnExit(TState state, Action callback)
+        /// <summary>Register a parameterless enter callback (convenience overload).</summary>
+        public void OnEnter(TState state, Action callback)
+        {
+            OnEnter(state, (_, __) => callback());
+        }
+
+        /// <summary>Register a callback that fires when exiting a state. Receives (oldState, newState).</summary>
+        public void OnExit(TState state, Action<TState, TState> callback)
         {
             if (exitCallbacks.TryGetValue(state, out var existing))
                 exitCallbacks[state] = existing + callback;
             else
                 exitCallbacks[state] = callback;
+        }
+
+        /// <summary>Register a parameterless exit callback (convenience overload).</summary>
+        public void OnExit(TState state, Action callback)
+        {
+            OnExit(state, (_, __) => callback());
         }
 
         // ── Runtime ─────────────────────────────────────────────
@@ -117,9 +132,20 @@ namespace Empire2.Shared.StateMachine
         /// </summary>
         public void ForceState(TState state)
         {
+            var oldState = CurrentState;
             CurrentState = state;
-            if (enterCallbacks.TryGetValue(state, out var enter))
-                enter();
+
+            // Guard re-entrancy same as ExecuteTransition
+            isTransitioning = true;
+            try
+            {
+                InvokeCallback(enterCallbacks, state, oldState, state);
+            }
+            finally
+            {
+                isTransitioning = false;
+            }
+            ProcessPendingTransitions();
         }
 
         // ── Internal ────────────────────────────────────────────
@@ -127,20 +153,38 @@ namespace Empire2.Shared.StateMachine
         private void ExecuteTransition(TState newState)
         {
             isTransitioning = true;
-
             var oldState = CurrentState;
 
-            // Exit old state
-            if (exitCallbacks.TryGetValue(oldState, out var exit))
-                exit();
+            try
+            {
+                // Exit old state
+                InvokeCallback(exitCallbacks, oldState, oldState, newState);
 
-            CurrentState = newState;
+                CurrentState = newState;
 
-            // Enter new state
-            if (enterCallbacks.TryGetValue(newState, out var enter))
-                enter();
+                // Enter new state
+                InvokeCallback(enterCallbacks, newState, oldState, newState);
+            }
+            finally
+            {
+                // Always clear transitioning flag — prevents permanent deadlock on exception
+                isTransitioning = false;
+            }
+        }
 
-            isTransitioning = false;
+        private void InvokeCallback(Dictionary<TState, Action<TState, TState>> callbacks,
+            TState key, TState oldState, TState newState)
+        {
+            if (!callbacks.TryGetValue(key, out var callback)) return;
+
+            try
+            {
+                callback(oldState, newState);
+            }
+            catch (Exception ex)
+            {
+                OnCallbackError?.Invoke(ex);
+            }
         }
 
         private void ProcessPendingTransitions()

@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1694bd4425b64674fa9e6dc8a751db0d, type: 3}
+  m_Name: LootTable_SkeletonArcher
+  m_EditorClassIdentifier: Empire2.ScriptableObjects::Empire2.ScriptableObjects.LootTable
+  entries:
+  - itemId: 36
+    dropChance: 0.65
+    minCount: 1
+    maxCount: 2
+  - itemId: 29
+    dropChance: 0.12
+    minCount: 1
+    maxCount: 1
+  - itemId: 3
+    dropChance: 0.1
+    minCount: 1
+    maxCount: 1
+  - itemId: 21
+    dropChance: 0.08
+    minCount: 1
+    maxCount: 1

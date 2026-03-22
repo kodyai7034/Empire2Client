@@ -17,13 +17,7 @@ public static class WireModularUI
         // ── Remove old UI ───────────────────────────────────────
         RemoveOldUI(scene);
 
-        // ── Find or create EventSystem ──────────────────────────
-        if (Object.FindObjectOfType<UnityEngine.EventSystems.EventSystem>() == null)
-        {
-            var es = new GameObject("EventSystem");
-            es.AddComponent<UnityEngine.EventSystems.EventSystem>();
-            es.AddComponent<UnityEngine.EventSystems.StandaloneInputModule>();
-        }
+        // EventSystem created at runtime by ClientStateManager (DontDestroyOnLoad).
 
         // ── Create UI Canvas (single canvas for all panels) ────
         var canvasObj = new GameObject("UI Canvas");

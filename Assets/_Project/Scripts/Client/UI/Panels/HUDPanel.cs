@@ -25,6 +25,7 @@ namespace Empire2.Client.UI.Panels
 
         private PlayerCharacter localPlayer;
         private PlayerResources localResources;
+        private float nextFallbackSearch;
 
         protected override void Awake()
         {
@@ -32,9 +33,10 @@ namespace Empire2.Client.UI.Panels
             EventBus.Subscribe<LocalPlayerSpawnedEvent>(OnLocalPlayerSpawned);
         }
 
-        private void OnDestroy()
+        protected override void OnDestroy()
         {
             EventBus.Unsubscribe<LocalPlayerSpawnedEvent>(OnLocalPlayerSpawned);
+            base.OnDestroy();
         }
 
         private void OnLocalPlayerSpawned(LocalPlayerSpawnedEvent evt)
@@ -48,7 +50,24 @@ namespace Empire2.Client.UI.Panels
 
         private void Update()
         {
-            if (localPlayer == null) return;
+            // Fallback: if we missed the event (host mode timing, reconnect),
+            // search for existing local player every 0.5s. No Mirror import — uses Unity API only.
+            if (localPlayer == null)
+            {
+                if (Time.time < nextFallbackSearch) return;
+                nextFallbackSearch = Time.time + 0.5f;
+
+                foreach (var pc in FindObjectsByType<PlayerCharacter>(FindObjectsSortMode.None))
+                {
+                    if (pc.isLocalPlayer)
+                    {
+                        localPlayer = pc;
+                        localResources = pc.GetComponent<PlayerResources>();
+                        break;
+                    }
+                }
+                if (localPlayer == null) return;
+            }
 
             if (localResources != null)
             {

@@ -27,6 +27,7 @@ namespace Empire2.ScriptableObjects
         public float attackSpeed = 2.5f;
         public float aggroRange = 15f;
         public float meleeRange = 3f;
+        public float leashRange = 40f;
 
         [Header("Respawn")]
         public float respawnDelay = 30f;

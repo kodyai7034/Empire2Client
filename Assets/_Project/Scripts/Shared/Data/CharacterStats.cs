@@ -24,7 +24,7 @@ namespace Empire2.Shared.Data
                 StatType.Intelligence => intelligence,
                 StatType.Wisdom => wisdom,
                 StatType.Charisma => charisma,
-                _ => 0
+                _ => throw new ArgumentOutOfRangeException(nameof(stat), stat, "Unknown StatType")
             };
         }
 

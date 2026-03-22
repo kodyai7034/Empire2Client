@@ -24,6 +24,13 @@ GameObject:
   - component: {fileID: 8315835487605420659}
   - component: {fileID: 668259740400850739}
   - component: {fileID: 4883890969917550580}
+  - component: {fileID: -2602433419921156020}
+  - component: {fileID: 7383072053832128510}
+  - component: {fileID: -5872028581902062991}
+  - component: {fileID: 1933598903893902943}
+  - component: {fileID: -5236265953141931059}
+  - component: {fileID: 5545668733854769021}
+  - component: {fileID: -2436484900212526008}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -166,6 +173,16 @@ MonoBehaviour:
   classType: 0
   level: 0
   experience: 0
+  baseStats:
+    strength: 0
+    stamina: 0
+    agility: 0
+    dexterity: 0
+    intelligence: 0
+    wisdom: 0
+    charisma: 0
+  gold: 0
+  guildName: 
   characterId: 0
   accountUuid: 
 --- !u!114 &3578701084153679278
@@ -187,6 +204,9 @@ MonoBehaviour:
   moveSpeed: 6
   jumpForce: 8
   gravity: -20
+  speedToleranceMultiplier: 3
+  maxTeleportDistance: 50
+  swimSpeedMultiplier: 0.6
 --- !u!114 &8123540801602123632
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -205,6 +225,7 @@ MonoBehaviour:
   syncInterval: 0
   attackSpeed: 3
   meleeRange: 3
+  itemDatabase: {fileID: 11400000, guid: 746fe3695d17d5146a51e4ea81ae84c5, type: 2}
 --- !u!114 &7452111246480994567
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -362,6 +383,122 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9ad8d63f2b019c64d99d3f20454f6bb7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Empire2.NetworkBehaviours::Empire2.NetworkBehaviours.EntityEffects
+  syncMethod: 0
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+--- !u!114 &-2602433419921156020
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1220489011538079951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d99e6aa8c9e2d947bfffcfda99d1dab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Empire2.NetworkBehaviours::Empire2.NetworkBehaviours.PlayerInventory
+  syncMethod: 0
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  itemDatabase: {fileID: 11400000, guid: 746fe3695d17d5146a51e4ea81ae84c5, type: 2}
+--- !u!114 &7383072053832128510
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1220489011538079951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e53739ccce899641adc9df5862bbdbb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Empire2.NetworkBehaviours::Empire2.NetworkBehaviours.PlayerEquipment
+  syncMethod: 0
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  itemDatabase: {fileID: 11400000, guid: 746fe3695d17d5146a51e4ea81ae84c5, type: 2}
+--- !u!114 &-5872028581902062991
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1220489011538079951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6852ed2b9202184469fed1da3db270ae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Empire2.NetworkBehaviours::Empire2.NetworkBehaviours.PlayerProgression
+  syncMethod: 0
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+--- !u!114 &1933598903893902943
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1220489011538079951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8cf0edf13f80fc84491e72b5122f0ae0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Empire2.NetworkBehaviours::Empire2.NetworkBehaviours.QuestTracker
+  syncMethod: 0
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  questDatabase: {fileID: 11400000, guid: 2646dd2b0b92ebc4383c78ff08593b44, type: 2}
+--- !u!114 &-5236265953141931059
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1220489011538079951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de298880e92d8c4479d94b48c5eee457, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Empire2.NetworkBehaviours::Empire2.NetworkBehaviours.PlayerCrafting
+  syncMethod: 0
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+--- !u!114 &5545668733854769021
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1220489011538079951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca2728da8496ceb46b1b0656fd8fd4f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Empire2.NetworkBehaviours::Empire2.NetworkBehaviours.PlayerFactionTracker
+  syncMethod: 0
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  allFactions: []
+--- !u!114 &-2436484900212526008
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1220489011538079951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 24bdb3451f9f82a43851b73ab176ae1a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Empire2.NetworkBehaviours::Empire2.NetworkBehaviours.PlayerGroup
   syncMethod: 0
   syncDirection: 0
   syncMode: 0

@@ -20,8 +20,9 @@ namespace Empire2.Client.UI.Core
         {
             if (Instance != null && Instance != this)
             {
-                Destroy(gameObject);
-                return;
+                // Replace old instance — destroy old UIManager component only (not its gameObject,
+                // which may be the old canvas being cleaned up by GameplayUIManager).
+                Destroy(Instance);
             }
             Instance = this;
         }

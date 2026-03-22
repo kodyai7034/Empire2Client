@@ -19,8 +19,6 @@ namespace Empire2.NetworkBehaviours
     {
         public const int MaxActiveQuests = 20;
 
-        [SerializeField] private QuestDatabase questDatabase;
-
         // Server-only state
         private readonly List<ActiveQuestState> activeQuests = new();
         private readonly HashSet<int> completedQuestIds = new();
@@ -66,7 +64,7 @@ namespace Empire2.NetworkBehaviours
             var syncInfos = new QuestSyncInfo[activeQuests.Count];
             for (int i = 0; i < activeQuests.Count; i++)
             {
-                var quest = questDatabase?.GetQuest(activeQuests[i].questId);
+                var quest = GameDatabases.Instance.questDatabase?.GetQuest(activeQuests[i].questId);
                 syncInfos[i] = new QuestSyncInfo
                 {
                     state = activeQuests[i],
@@ -116,7 +114,7 @@ namespace Empire2.NetworkBehaviours
         [Server]
         public bool AcceptQuest(int questId)
         {
-            var quest = questDatabase?.GetQuest(questId);
+            var quest = GameDatabases.Instance.questDatabase?.GetQuest(questId);
             if (!CanAcceptQuest(quest)) return false;
 
             var state = new ActiveQuestState
@@ -150,7 +148,7 @@ namespace Empire2.NetworkBehaviours
         {
             int idx = GetActiveQuestIndex(questId);
             if (idx < 0) return false;
-            var quest = questDatabase?.GetQuest(questId);
+            var quest = GameDatabases.Instance.questDatabase?.GetQuest(questId);
             if (quest?.objectives == null) return false;
             return activeQuests[idx].AreAllObjectivesComplete(quest.objectives);
         }
@@ -215,7 +213,7 @@ namespace Empire2.NetworkBehaviours
         {
             for (int q = 0; q < activeQuests.Count; q++)
             {
-                var quest = questDatabase?.GetQuest(activeQuests[q].questId);
+                var quest = GameDatabases.Instance.questDatabase?.GetQuest(activeQuests[q].questId);
                 if (quest?.objectives == null) continue;
 
                 var state = activeQuests[q];

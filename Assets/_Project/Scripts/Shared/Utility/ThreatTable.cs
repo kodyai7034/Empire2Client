@@ -17,10 +17,8 @@ namespace Empire2.Shared.Utility
         /// <summary>Add threat to a player. Creates entry if new.</summary>
         public void AddThreat(uint playerNetId, float amount)
         {
-            if (entries.ContainsKey(playerNetId))
-                entries[playerNetId] += amount;
-            else
-                entries[playerNetId] = amount;
+            entries.TryGetValue(playerNetId, out var current);
+            entries[playerNetId] = current + amount;
         }
 
         /// <summary>Set absolute threat value (used by Taunt).</summary>

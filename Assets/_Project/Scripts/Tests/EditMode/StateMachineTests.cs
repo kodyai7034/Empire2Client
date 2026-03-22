@@ -150,6 +150,62 @@ namespace Empire2.Tests
             Assert.AreEqual(EntityState.Combat, sm.CurrentState);
         }
 
+        [Test]
+        public void OnEnter_ReceivesCorrectOldAndNewState()
+        {
+            var sm = new StateMachine<EntityState>(EntityState.Idle);
+            sm.AddTransition(EntityState.Idle, EntityState.Moving);
+
+            EntityState capturedOld = default, capturedNew = default;
+            sm.OnEnter(EntityState.Moving, (old, cur) => { capturedOld = old; capturedNew = cur; });
+
+            sm.TryTransition(EntityState.Moving);
+
+            Assert.AreEqual(EntityState.Idle, capturedOld);
+            Assert.AreEqual(EntityState.Moving, capturedNew);
+        }
+
+        [Test]
+        public void ExceptionInCallback_DoesNotDeadlockStateMachine()
+        {
+            var sm = new StateMachine<EntityState>(EntityState.Idle);
+            sm.AddTransition(EntityState.Idle, EntityState.Moving);
+            sm.AddTransition(EntityState.Moving, EntityState.Combat);
+            sm.OnCallbackError = _ => { }; // Suppress error output
+
+            sm.OnEnter(EntityState.Moving, () => throw new System.Exception("test"));
+
+            sm.TryTransition(EntityState.Moving);
+
+            // State machine should not be stuck — next transition should work
+            Assert.AreEqual(EntityState.Moving, sm.CurrentState);
+            Assert.IsTrue(sm.TryTransition(EntityState.Combat));
+            Assert.AreEqual(EntityState.Combat, sm.CurrentState);
+        }
+
+        [Test]
+        public void ForceState_ReentrantSafe()
+        {
+            var sm = new StateMachine<EntityState>(EntityState.Dead);
+            sm.AddTransition(EntityState.Idle, EntityState.Moving);
+
+            // ForceState to Idle, callback tries to transition to Moving
+            sm.OnEnter(EntityState.Idle, () => sm.TryTransition(EntityState.Moving));
+
+            sm.ForceState(EntityState.Idle);
+
+            // Queued transition should have been processed
+            Assert.AreEqual(EntityState.Moving, sm.CurrentState);
+        }
+
+        [Test]
+        public void NpcConfig_ChaseToDead_Legal()
+        {
+            var sm = StateConfig.CreateNpcStateMachine();
+            sm.ForceState(NpcState.Chase);
+            Assert.IsTrue(sm.TryTransition(NpcState.Dead));
+        }
+
         // ── Player state config tests ───────────────────────────
 
         [Test]

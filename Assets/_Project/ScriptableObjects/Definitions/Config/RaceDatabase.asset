@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4addb60db047f9f418995ab4ab7e368f, type: 3}
+  m_Name: RaceDatabase
+  m_EditorClassIdentifier: Empire2.ScriptableObjects::Empire2.ScriptableObjects.RaceDatabase
+  races:
+  - {fileID: 11400000, guid: 916070ff8d378dd45a32d353db0d0855, type: 2}
+  - {fileID: 11400000, guid: 70b04070d13aafe4ea60bb122f648494, type: 2}
+  - {fileID: 11400000, guid: 7e845f7dc40ecdc40be3c3720b8bc866, type: 2}
+  - {fileID: 11400000, guid: 61a1fa6f2821d364c9aeb15ef4fff16e, type: 2}
+  - {fileID: 11400000, guid: 942b621c632f7894cb6d0eeb7e44b40e, type: 2}
+  - {fileID: 11400000, guid: 88d963d8df820144faad2d71fbcfd365, type: 2}
+  - {fileID: 11400000, guid: 4678a285da6ad344f8c11c5da2b0fb4c, type: 2}
+  - {fileID: 11400000, guid: 5ab35833b685087418c5f514c7ea7fb5, type: 2}
+  - {fileID: 11400000, guid: 068c38429ea00bd4ca2e8d9a15bcb896, type: 2}
+  - {fileID: 11400000, guid: 405a005554444fb44b75f51ccd12106a, type: 2}
+  - {fileID: 11400000, guid: cda9e32ce20be9d4cb217f1f16d59c5a, type: 2}
+  - {fileID: 11400000, guid: a825d040d5b008a4aad6093fadf91812, type: 2}
+  - {fileID: 11400000, guid: d498884b226e0374897947905b45ab57, type: 2}
+  - {fileID: 11400000, guid: aec6af793f763a04f8b37d0ff7ba6dff, type: 2}

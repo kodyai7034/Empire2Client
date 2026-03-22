@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0de112e25ad2f5b4b8e57db95f2f4ba6, type: 3}
+  m_Name: QuestDatabase
+  m_EditorClassIdentifier: Empire2.ScriptableObjects::Empire2.ScriptableObjects.QuestDatabase
+  quests:
+  - {fileID: 11400000, guid: 571a054893c43ec4287604f64ae5280f, type: 2}
+  - {fileID: 11400000, guid: 99871aa2c2074ec4db1e9f81e7881f33, type: 2}
+  - {fileID: 11400000, guid: d155fd519a530364db486f05bd495081, type: 2}
+  - {fileID: 11400000, guid: e3fe997b7d35451459004c0a1ed361e9, type: 2}
+  - {fileID: 11400000, guid: d34799e0e8e355c4ea6623ae7aa3d9b0, type: 2}

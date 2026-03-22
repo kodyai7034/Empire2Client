@@ -103,6 +103,7 @@ namespace Empire2.Shared.StateMachine
             // From Chase
             sm.AddTransition(NpcState.Chase, NpcState.Attack);
             sm.AddTransition(NpcState.Chase, NpcState.Leash);
+            sm.AddTransition(NpcState.Chase, NpcState.Dead);
 
             // From Attack
             sm.AddTransition(NpcState.Attack, NpcState.Chase);

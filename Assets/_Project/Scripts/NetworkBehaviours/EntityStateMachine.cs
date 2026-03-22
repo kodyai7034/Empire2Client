@@ -28,6 +28,7 @@ namespace Empire2.NetworkBehaviours
         public void InitializePlayer()
         {
             stateMachine = StateConfig.CreatePlayerStateMachine();
+            stateMachine.OnCallbackError = ex => Debug.LogException(ex);
             WireEventCallbacks();
             syncState = (int)stateMachine.CurrentState;
         }
@@ -95,18 +96,17 @@ namespace Empire2.NetworkBehaviours
                     abilities.InterruptCast();
             });
 
-            // Register OnEnter for every state to publish StateChangedEvent
+            // Publish StateChangedEvent for every state transition
+            // Uses (oldState, newState) callback params — correct even for queued transitions
             var states = System.Enum.GetValues(typeof(EntityState));
             foreach (EntityState state in states)
             {
                 var capturedState = state;
-                stateMachine.OnEnter(state, () =>
+                stateMachine.OnEnter(state, (oldState, newState) =>
                 {
-                    // Determine old state from syncState (before we update it)
-                    var oldState = syncState;
                     EventBus.Publish(new StateChangedEvent(
                         entityNetId: netId,
-                        oldState: oldState,
+                        oldState: (int)oldState,
                         newState: (int)capturedState
                     ));
                 });

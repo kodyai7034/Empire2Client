@@ -18,29 +18,63 @@ namespace Empire2.NetworkBehaviours
         [SerializeField] private float speedToleranceMultiplier = 3f;
         [SerializeField] private float maxTeleportDistance = 50f;
 
+        [Header("Animation")]
+        [SerializeField] private float animSmoothTime = 0.1f;
+
         [SyncVar] private Vector3 syncPosition;
         [SyncVar] private float syncRotationY;
         [SyncVar] private float syncSpeed;
         [SyncVar] private bool syncGrounded;
+        [SyncVar] private float syncMoveX;
+        [SyncVar] private float syncMoveZ;
+        [SyncVar] private bool syncIsJumping;
+        [SyncVar] private bool syncIsSitting;
+        [SyncVar(hook = nameof(OnEmoteIndexChanged))]
+        private int syncEmoteIndex = -1;
+        [SyncVar] private float syncWeatherSpeedMul = 1f;
 
         private CharacterController controller;
         private Animator animator;
         private Vector3 velocity;
         private bool isGrounded;
         private float currentSpeed;
+        private float localMoveX;
+        private float localMoveZ;
+
+        // Smoothed values for animation blending
+        private float smoothMoveX;
+        private float smoothMoveZ;
+        private float smoothSpeed;
 
         // Server-only: last validated position for anti-cheat
         private Vector3 lastValidatedPosition;
         private float lastValidationTime;
+        private float accumulatedDistance; // Distance since last full validation
 
         // Animator parameter hashes (cached for performance)
         private static readonly int SpeedHash = Animator.StringToHash("Speed");
         private static readonly int IsGroundedHash = Animator.StringToHash("IsGrounded");
         private static readonly int IsJumpingHash = Animator.StringToHash("IsJumping");
+        private static readonly int MoveXHash = Animator.StringToHash("MoveX");
+        private static readonly int MoveZHash = Animator.StringToHash("MoveZ");
+        private static readonly int IsDeadHash = Animator.StringToHash("IsDead");
+        private static readonly int IsSittingHash = Animator.StringToHash("IsSitting");
+        private static readonly int EmoteIndexHash = Animator.StringToHash("EmoteIndex");
+
+        // Animator layer indices
+        private const int BaseLayer = 0;
+        private const int UpperBodyLayer = 1;
+        private const int FullBodyOverrideLayer = 2;
 
         private void Awake()
         {
             controller = GetComponent<CharacterController>();
+            EventBus.Subscribe<StateChangedEvent>(OnStateChanged);
+        }
+
+        private void OnDestroy()
+        {
+            EventBus.Unsubscribe<StateChangedEvent>(OnStateChanged);
         }
 
         public override void OnStartServer()
@@ -54,10 +88,17 @@ namespace Empire2.NetworkBehaviours
         {
             base.OnStartLocalPlayer();
 
-            if (transform.position.y < 2f)
+            // Ensure we're above terrain — gravity will handle landing
+            var terrain = Terrain.activeTerrain;
+            float terrainY = terrain != null
+                ? terrain.SampleHeight(transform.position) + terrain.transform.position.y
+                : -999f;
+
+            float targetY = terrain != null ? terrainY + 5f : 50f;
+            if (transform.position.y < targetY)
             {
                 var pos = transform.position;
-                pos.y = 5f;
+                pos.y = targetY;
                 transform.position = pos;
             }
         }
@@ -75,14 +116,14 @@ namespace Empire2.NetworkBehaviours
             if (isLocalPlayer)
             {
                 HandleClientInput();
-                UpdateAnimator(currentSpeed, isGrounded);
+                UpdateAnimator(localMoveX, localMoveZ, currentSpeed, isGrounded);
             }
             else
             {
                 // Interpolate remote players
                 transform.position = Vector3.Lerp(transform.position, syncPosition, Time.deltaTime * 10f);
                 transform.rotation = Quaternion.Euler(0f, syncRotationY, 0f);
-                UpdateAnimator(syncSpeed, syncGrounded);
+                UpdateAnimator(syncMoveX, syncMoveZ, syncSpeed, syncGrounded);
             }
         }
 
@@ -110,6 +151,10 @@ namespace Empire2.NetworkBehaviours
 
             float h = UnityEngine.Input.GetAxisRaw("Horizontal");
             float v = UnityEngine.Input.GetAxisRaw("Vertical");
+
+            // Store raw input for blend tree (before camera rotation)
+            localMoveX = h;
+            localMoveZ = v;
 
             Vector3 moveDir = new Vector3(h, 0f, v).normalized;
 
@@ -143,7 +188,11 @@ namespace Empire2.NetworkBehaviours
 
             velocity.y += gravity * Time.deltaTime;
 
-            Vector3 finalMove = moveDir * moveSpeed + Vector3.up * velocity.y;
+            // Apply speed modifiers (server-authoritative via SyncVars)
+            float effectiveSpeed = moveSpeed * syncWeatherSpeedMul;
+            if (isInWater) effectiveSpeed *= swimSpeedMultiplier;
+
+            Vector3 finalMove = moveDir * effectiveSpeed + Vector3.up * velocity.y;
             controller.Move(finalMove * Time.deltaTime);
 
             // Normalized speed (0 = idle, ~0.5 = walk, 1 = run)
@@ -155,18 +204,33 @@ namespace Empire2.NetworkBehaviours
             else if (isGrounded && animator != null)
                 animator.SetBool(IsJumpingHash, false);
 
-            CmdUpdateState(transform.position, transform.eulerAngles.y, currentSpeed, isGrounded);
+            // Clear emote on movement input
+            if ((Mathf.Abs(h) > 0.01f || Mathf.Abs(v) > 0.01f) && syncEmoteIndex > -1)
+                CmdClearEmote();
+
+            CmdUpdateState(transform.position, transform.eulerAngles.y,
+                currentSpeed, isGrounded, localMoveX, localMoveZ,
+                !isGrounded && velocity.y > 0f);
         }
 
-        private void UpdateAnimator(float speed, bool grounded)
+        private void UpdateAnimator(float moveX, float moveZ, float speed, bool grounded)
         {
             if (animator == null) return;
-            animator.SetFloat(SpeedHash, speed);
+
+            // Smooth values to prevent jerky transitions
+            smoothMoveX = Mathf.Lerp(smoothMoveX, moveX, Time.deltaTime / Mathf.Max(animSmoothTime, 0.01f));
+            smoothMoveZ = Mathf.Lerp(smoothMoveZ, moveZ, Time.deltaTime / Mathf.Max(animSmoothTime, 0.01f));
+            smoothSpeed = Mathf.Lerp(smoothSpeed, speed, Time.deltaTime / Mathf.Max(animSmoothTime, 0.01f));
+
+            animator.SetFloat(MoveXHash, smoothMoveX);
+            animator.SetFloat(MoveZHash, smoothMoveZ);
+            animator.SetFloat(SpeedHash, smoothSpeed);
             animator.SetBool(IsGroundedHash, grounded);
         }
 
         [Command]
-        private void CmdUpdateState(Vector3 position, float rotationY, float speed, bool grounded)
+        private void CmdUpdateState(Vector3 position, float rotationY, float speed,
+            bool grounded, float moveX, float moveZ, bool jumping)
         {
             // Validate movement server-side
             if (!ValidateMovement(position))
@@ -179,11 +243,20 @@ namespace Empire2.NetworkBehaviours
             lastValidatedPosition = position;
             lastValidationTime = Time.time;
 
+            // Clamp client-provided values before writing to SyncVars (prevent cosmetic spoofing)
+            speed = Mathf.Clamp01(speed);
+            moveX = Mathf.Clamp(moveX, -1f, 1f);
+            moveZ = Mathf.Clamp(moveZ, -1f, 1f);
+            rotationY = Mathf.Repeat(rotationY, 360f);
+
             // Update SyncVars for remote clients to interpolate from
             syncPosition = position;
             syncRotationY = rotationY;
             syncSpeed = speed;
             syncGrounded = grounded;
+            syncMoveX = moveX;
+            syncMoveZ = moveZ;
+            syncIsJumping = jumping;
 
             // In Host mode, server and client share the same GameObject.
             // The local player's CharacterController is the authority on position —
@@ -208,13 +281,20 @@ namespace Empire2.NetworkBehaviours
             if (lastValidationTime <= 0f)
                 return true;
 
-            float elapsed = Time.time - lastValidationTime;
-            // Minimum elapsed floor — in host mode, Commands arrive at frame rate
-            // which can produce very small deltas that cause false positives
-            if (elapsed < 0.05f)
-                return true;
-
             float distance = Vector3.Distance(lastValidatedPosition, newPosition);
+            float elapsed = Time.time - lastValidationTime;
+
+            // Accumulate distance for rapid updates — validate when enough time has passed
+            if (elapsed < 0.05f)
+            {
+                accumulatedDistance += distance;
+                lastValidatedPosition = newPosition;
+                return true;
+            }
+
+            // Include accumulated distance from rapid updates
+            distance += accumulatedDistance;
+            accumulatedDistance = 0f;
 
             // Reject obvious teleports
             if (distance > maxTeleportDistance)
@@ -223,8 +303,10 @@ namespace Empire2.NetworkBehaviours
                 return false;
             }
 
-            // Reject speed hacks: distance must be within moveSpeed * elapsed * tolerance
-            float maxAllowedDistance = moveSpeed * elapsed * speedToleranceMultiplier;
+            // Reject speed hacks: distance must be within effective speed * elapsed * tolerance
+            float validationSpeed = moveSpeed * syncWeatherSpeedMul;
+            if (isInWater) validationSpeed *= swimSpeedMultiplier;
+            float maxAllowedDistance = validationSpeed * elapsed * speedToleranceMultiplier;
             if (distance > maxAllowedDistance)
             {
                 Debug.LogWarning($"[Movement] Speed violation for {netId}: {distance:F1}m in {elapsed:F2}s (max {maxAllowedDistance:F1}m)");
@@ -243,7 +325,7 @@ namespace Empire2.NetworkBehaviours
 
         // ── Water ──────────────────────────────────────────────
 
-        private bool isInWater;
+        [SyncVar] private bool isInWater;
         private WaterVolume currentWaterVolume;
 
         [SerializeField] private float swimSpeedMultiplier = 0.6f;
@@ -269,7 +351,8 @@ namespace Empire2.NetworkBehaviours
         [Command]
         private void CmdToggleSit()
         {
-            var esm = GetComponent<EntityStateMachine>();
+            CacheStateMachine();
+            var esm = stateMachine;
             if (esm == null) return;
 
             if (esm.CurrentState == EntityState.Sitting)
@@ -280,6 +363,86 @@ namespace Empire2.NetworkBehaviours
             {
                 esm.TryTransition(EntityState.Sitting);
             }
+        }
+
+        // ── State Change Animation ─────────────────────────────
+
+        private void OnStateChanged(StateChangedEvent evt)
+        {
+            // Only handle our own state changes
+            if (!isClient || netId != evt.EntityNetId) return;
+
+            bool sitting = (EntityState)evt.NewState == EntityState.Sitting;
+            bool dead = (EntityState)evt.NewState == EntityState.Dead;
+
+            if (animator != null)
+            {
+                animator.SetBool(IsSittingHash, sitting);
+                animator.SetBool(IsDeadHash, dead);
+
+                // Full body override layer: active for sitting or death
+                if (sitting || dead)
+                    SetLayerWeight(FullBodyOverrideLayer, 1f);
+                else if ((EntityState)evt.OldState == EntityState.Sitting ||
+                         (EntityState)evt.OldState == EntityState.Dead)
+                    SetLayerWeight(FullBodyOverrideLayer, 0f);
+            }
+        }
+
+        // ── Emote Animation ────────────────────────────────────
+
+        /// <summary>Server method: trigger emote animation on all clients via SyncVar.</summary>
+        [Server]
+        public void ServerPlayEmote(int emoteIndex)
+        {
+            if (emoteIndex < 0 || emoteIndex > 9) return;
+            syncEmoteIndex = emoteIndex;
+        }
+
+        [Command]
+        private void CmdClearEmote()
+        {
+            syncEmoteIndex = -1;
+        }
+
+        private void OnEmoteIndexChanged(int oldValue, int newValue)
+        {
+            if (animator == null) return;
+
+            if (newValue > -1)
+            {
+                animator.SetInteger(EmoteIndexHash, newValue);
+                SetLayerWeight(FullBodyOverrideLayer, 1f);
+            }
+            else
+            {
+                animator.SetInteger(EmoteIndexHash, -1);
+                // Only reset layer if not sitting or dead
+                CacheStateMachine();
+                if (stateMachine != null &&
+                    stateMachine.CurrentState != EntityState.Sitting &&
+                    stateMachine.CurrentState != EntityState.Dead)
+                {
+                    SetLayerWeight(FullBodyOverrideLayer, 0f);
+                }
+            }
+        }
+
+        // ── Weather Effects ─────────────────────────────────────
+
+        /// <summary>Called by ZoneWeatherManager (Server) to set weather speed modifier.</summary>
+        [Server]
+        public void SetWeatherSpeedMultiplier(float multiplier)
+        {
+            syncWeatherSpeedMul = multiplier;
+        }
+
+        // ── Layer Weight Helper ────────────────────────────────
+
+        private void SetLayerWeight(int layerIndex, float weight)
+        {
+            if (animator != null && layerIndex < animator.layerCount)
+                animator.SetLayerWeight(layerIndex, weight);
         }
     }
 }

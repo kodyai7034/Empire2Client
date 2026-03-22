@@ -63,7 +63,8 @@ namespace Empire2.Client.UI.Panels
             if (nameText != null)
             {
                 nameText.text = def.itemName;
-                nameText.color = RarityColors.GetColor(def.rarity);
+                var c = RarityColors.GetColorRGBA(def.rarity);
+                nameText.color = new Color(c.r, c.g, c.b, c.a);
             }
 
             // Type line

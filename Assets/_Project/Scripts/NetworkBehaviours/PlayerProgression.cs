@@ -63,6 +63,7 @@ namespace Empire2.NetworkBehaviours
         [Server]
         public void AwardXP(int amount)
         {
+            if (amount <= 0) return;
             playerCharacter.experience += amount;
 
             while (playerCharacter.level < MaxLevel)

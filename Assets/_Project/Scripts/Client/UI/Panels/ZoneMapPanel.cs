@@ -28,9 +28,10 @@ namespace Empire2.Client.UI.Panels
             gameObject.SetActive(false);
         }
 
-        private void OnDestroy()
+        protected override void OnDestroy()
         {
             EventBus.Unsubscribe<LocalPlayerSpawnedEvent>(OnLocalPlayerSpawned);
+            base.OnDestroy();
         }
 
         private void OnLocalPlayerSpawned(LocalPlayerSpawnedEvent evt)

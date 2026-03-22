@@ -32,10 +32,14 @@ namespace Empire2.Shared.Utility
                 var val = fields[i].value;
                 if (val is string s)
                     sb.Append('"').Append(EscapeJson(s)).Append('"');
+                else if (val is bool b)
+                    sb.Append(b ? "true" : "false");
                 else if (val is float f)
                     sb.Append(f.ToString(System.Globalization.CultureInfo.InvariantCulture));
                 else if (val is double d)
                     sb.Append(d.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                else if (val == null)
+                    sb.Append("null");
                 else
                     sb.Append(val);
             }
@@ -50,9 +54,10 @@ namespace Empire2.Shared.Utility
         public static List<JsonRow> ParseArray(string json)
         {
             var result = new List<JsonRow>();
-            if (string.IsNullOrEmpty(json) || json[0] != '[') return result;
+            if (string.IsNullOrEmpty(json)) return result;
 
             json = json.Trim();
+            if (json.Length == 0 || json[0] != '[') return result;
             if (json == "[]") return result;
 
             int depth = 0;
@@ -133,5 +138,8 @@ namespace Empire2.Shared.Utility
 
         public float GetFloat(string key) =>
             data != null && data.TryGetValue(key, out var val) && float.TryParse(val, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var f) ? f : 0f;
+
+        public bool GetBool(string key) =>
+            data != null && data.TryGetValue(key, out var val) && bool.TryParse(val, out var b) && b;
     }
 }

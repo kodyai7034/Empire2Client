@@ -15,10 +15,31 @@ MonoBehaviour:
   port: 7777
   maxConnections: 100
   saveIntervalSeconds: 300
+  serverTickRate: 10
   maxCharactersPerAccount: 8
   minNameLength: 3
   maxNameLength: 20
+  playerAnimatorController: {fileID: 9100000, guid: 381500c4914a73c4793ca93c48c237bc, type: 2}
   moveSpeed: 6
   jumpForce: 8
   gravity: -20
+  maxTargetRange: 50
+  meleeRange: 3
+  respawnDelay: 10
+  playerCorpseDecaySeconds: 604800
+  mobCorpseDecaySeconds: 300
+  corpseInteractionRange: 10
   visRange: 100
+  healThreatMultiplier: 0.5
+  threatHysteresisPercent: 0.1
+  defaultTauntBonus: 100
+  regenTickInterval: 6
+  standingHPRegen: 2
+  sittingHPRegen: 5
+  combatHPRegen: 0
+  standingManaRegen: 3
+  sittingManaRegen: 10
+  combatManaRegen: 1
+  standingEndRegen: 4
+  sittingEndRegen: 8
+  combatEndRegen: 2

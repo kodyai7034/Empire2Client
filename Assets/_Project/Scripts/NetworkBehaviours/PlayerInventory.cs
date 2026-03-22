@@ -16,9 +16,6 @@ namespace Empire2.NetworkBehaviours
     {
         public const int SlotCount = 40;
 
-        [Header("Config")]
-        [SerializeField] private ItemDatabase itemDatabase;
-
         // Server-only inventory state
         private readonly InventorySlot[] slots = new InventorySlot[SlotCount];
 
@@ -28,7 +25,7 @@ namespace Empire2.NetworkBehaviours
                 slots[i] = InventorySlot.Empty;
         }
 
-        public ItemDatabase Database => itemDatabase;
+        public ItemDatabase Database => GameDatabases.Instance.itemDatabase;
 
         // ── Server: Inventory Operations ─────────────────────────
 
@@ -39,8 +36,8 @@ namespace Empire2.NetworkBehaviours
         [Server]
         public bool AddItem(int itemId, int count)
         {
-            if (itemDatabase == null) return false;
-            var def = itemDatabase.GetItem(itemId);
+            if (GameDatabases.Instance.itemDatabase == null) return false;
+            var def = GameDatabases.Instance.itemDatabase.GetItem(itemId);
             if (def == null) return false;
 
             int remaining = count;
@@ -234,7 +231,15 @@ namespace Empire2.NetworkBehaviours
                 return;
             }
 
-            // Range check (W1 fix)
+            // Ownership check — player corpses can only be looted by their owner
+            var pc = GetComponent<PlayerCharacter>();
+            if (pc != null && !lootMgr.CanPlayerLoot(corpseNetId, pc.characterId))
+            {
+                connectionToClient.Send(new LootResultMessage { success = false, message = "This is not your corpse." });
+                return;
+            }
+
+            // Range check
             if (!IsCorpseInRange(corpseNetId, lootMgr.LootRange))
             {
                 connectionToClient.Send(new LootResultMessage { success = false, message = "Too far away." });
@@ -256,6 +261,14 @@ namespace Empire2.NetworkBehaviours
             if (lootMgr == null)
             {
                 connectionToClient.Send(new LootResultMessage { success = false, message = "Loot not available." });
+                return;
+            }
+
+            // Ownership check (Constitution XVI — every Command validates independently)
+            var pc = GetComponent<PlayerCharacter>();
+            if (pc != null && !lootMgr.CanPlayerLoot(corpseNetId, pc.characterId))
+            {
+                connectionToClient.Send(new LootResultMessage { success = false, message = "This is not your corpse." });
                 return;
             }
 
@@ -281,6 +294,9 @@ namespace Empire2.NetworkBehaviours
 
             connectionToClient.Send(new LootResultMessage { success = true, message = "" });
             EventBus.Publish(new ItemLootedEvent(netId, itemId, count));
+
+            // Cleanup corpse loot if all items looted (safe — item already in inventory)
+            lootMgr.CleanupIfEmpty(corpseNetId, netId);
         }
 
         [Command]
@@ -302,19 +318,19 @@ namespace Empire2.NetworkBehaviours
             if (slotIndex < 0 || slotIndex >= SlotCount) return;
             if (slots[slotIndex].IsEmpty) return;
 
-            if (itemDatabase == null) return;
-            var def = itemDatabase.GetItem(slots[slotIndex].ItemId);
+            if (GameDatabases.Instance.itemDatabase == null) return;
+            var def = GameDatabases.Instance.itemDatabase.GetItem(slots[slotIndex].ItemId);
             if (def == null || def.itemType != ItemType.Consumable)
             {
                 connectionToClient.Send(new LootResultMessage { success = false, message = "Cannot use this item." });
                 return;
             }
 
-            // State machine gate (W2 fix) — can't use items while dead
+            // State machine gate — can't use items while dead, stunned, etc.
             var stateMachine = GetComponent<EntityStateMachine>();
-            if (stateMachine != null && stateMachine.CurrentState == EntityState.Dead)
+            if (stateMachine != null && !stateMachine.CanPerformAction(EntityAction.UseItem))
             {
-                connectionToClient.Send(new LootResultMessage { success = false, message = "Cannot use items while dead." });
+                connectionToClient.Send(new LootResultMessage { success = false, message = "Cannot use items right now." });
                 return;
             }
 

@@ -190,6 +190,13 @@ namespace Empire2.NetworkBehaviours
                     attackerResources.ModifyHP(-effect.amount);
                     EventBus.Publish(new EntityDamagedEvent(netId, meleeAttackerNetId, effect.amount, effect.damageType));
                     EventBus.Publish(new ResourceChangedEvent(meleeAttackerNetId, ResourceType.HP, oldHP, attackerResources.currentHP, attackerResources.maxHP));
+
+                    // Damage shield kill — trigger death on attacker
+                    if (!attackerResources.IsAlive)
+                    {
+                        var attackerCombat = attackerIdentity.GetComponent<PlayerCombat>();
+                        attackerCombat?.ProcessDeath(netId);
+                    }
                 }
 
                 // Also handle mob attackers
@@ -203,30 +210,50 @@ namespace Empire2.NetworkBehaviours
 
         // ── Helpers ────────────────────────────────────────────────
 
+        // Cached for tick-rate paths
+        private PlayerResources cachedResources;
+        private MobController cachedMob;
+        private PlayerCombat cachedCombat;
+        private bool componentsCached;
+
+        private void CacheComponents()
+        {
+            if (componentsCached) return;
+            cachedResources = GetComponent<PlayerResources>();
+            cachedMob = GetComponent<MobController>();
+            cachedCombat = GetComponent<PlayerCombat>();
+            componentsCached = true;
+        }
+
         [Server]
         private void ApplyDamage(int amount, uint sourceNetId, ResistType damageType)
         {
-            var resources = GetComponent<PlayerResources>();
-            if (resources != null)
+            CacheComponents();
+
+            if (cachedResources != null)
             {
-                int oldHP = resources.currentHP;
-                resources.ModifyHP(-amount);
+                int oldHP = cachedResources.currentHP;
+                cachedResources.ModifyHP(-amount);
                 EventBus.Publish(new EntityDamagedEvent(sourceNetId, netId, amount, damageType));
-                EventBus.Publish(new ResourceChangedEvent(netId, ResourceType.HP, oldHP, resources.currentHP, resources.maxHP));
+                EventBus.Publish(new ResourceChangedEvent(netId, ResourceType.HP, oldHP, cachedResources.currentHP, cachedResources.maxHP));
+
+                // DoT kill — trigger death processing (same pattern as melee/spell damage)
+                if (!cachedResources.IsAlive && cachedCombat != null)
+                    cachedCombat.ProcessDeath(sourceNetId);
                 return;
             }
 
-            var mob = GetComponent<MobController>();
-            if (mob != null)
+            if (cachedMob != null)
             {
-                mob.TakeDamage(amount, sourceNetId);
+                cachedMob.TakeDamage(amount, sourceNetId);
             }
         }
 
         [Server]
         private void ApplyHeal(int amount)
         {
-            var resources = GetComponent<PlayerResources>();
+            CacheComponents();
+            var resources = cachedResources;
             if (resources != null)
             {
                 int oldHP = resources.currentHP;

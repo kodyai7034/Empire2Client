@@ -20,7 +20,6 @@ namespace Empire2.Client.UI.Panels
         [SerializeField] private Transform itemListContainer;
         [SerializeField] private Text goldText;
         [SerializeField] private Text shopNameText;
-        [SerializeField] private ItemDatabase itemDatabase;
 
         private ShopItemInfo[] currentItems;
         private uint currentVendorNetId;
@@ -33,9 +32,10 @@ namespace Empire2.Client.UI.Panels
             gameObject.SetActive(false);
         }
 
-        private void OnDestroy()
+        protected override void OnDestroy()
         {
             EventBus.Unsubscribe<LocalPlayerSpawnedEvent>(OnLocalPlayerSpawned);
+            base.OnDestroy();
         }
 
         private void OnLocalPlayerSpawned(LocalPlayerSpawnedEvent evt)
@@ -93,7 +93,7 @@ namespace Empire2.Client.UI.Panels
                 var info = currentItems[i];
                 if (info.itemId < 0) continue;
 
-                var itemDef = itemDatabase != null ? itemDatabase.GetItem(info.itemId) : null;
+                var itemDef = GameDatabases.Instance.itemDatabase != null ? GameDatabases.Instance.itemDatabase.GetItem(info.itemId) : null;
                 string itemName = itemDef != null ? itemDef.itemName : $"Item #{info.itemId}";
 
                 CreateShopEntry(i, itemName, info.price);

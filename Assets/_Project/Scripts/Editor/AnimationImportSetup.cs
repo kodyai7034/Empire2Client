@@ -20,6 +20,9 @@ public static class AnimationImportSetup
         ConfigureClip("idle.fbx", "Idle", loop: true);
         ConfigureClip("standard_walk.fbx", "Walk", loop: true);
         ConfigureClip("slow_run.fbx", "Run", loop: true);
+        ConfigureClip("left_strafe_walking.fbx", "StrafeLeft", loop: true);
+        ConfigureClip("right_strafe_walking.fbx", "StrafeRight", loop: true);
+        ConfigureClip("walking_backwards.fbx", "WalkBack", loop: true);
 
         // One-shot clips — no loop
         ConfigureClip("standing_jump.fbx", "Jump", loop: false);

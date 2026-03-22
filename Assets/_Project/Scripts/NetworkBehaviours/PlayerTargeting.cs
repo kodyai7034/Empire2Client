@@ -53,6 +53,14 @@ namespace Empire2.NetworkBehaviours
                 HandleClick();
             }
 
+            // Right-click: loot corpse (EQ-style)
+            if (UnityEngine.Input.GetMouseButtonDown(1))
+            {
+                bool overUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+                if (!overUI)
+                    HandleRightClick();
+            }
+
             if (UnityEngine.Input.GetKeyDown(KeyCode.Escape) && syncTarget != null)
             {
                 CmdClearTarget();
@@ -76,6 +84,23 @@ namespace Empire2.NetworkBehaviours
             // Clicked empty space — clear target
             if (syncTarget != null)
                 CmdClearTarget();
+        }
+
+        private void HandleRightClick()
+        {
+            var ray = mainCamera.ScreenPointToRay(UnityEngine.Input.mousePosition);
+
+            if (Physics.Raycast(ray, out var hit, maxTargetRange))
+            {
+                var identity = hit.collider.GetComponentInParent<NetworkIdentity>();
+                if (identity != null)
+                {
+                    // Request loot window — server validates if corpse has loot
+                    var inventory = GetComponent<PlayerInventory>();
+                    if (inventory != null)
+                        inventory.CmdRequestLootWindow(identity.netId);
+                }
+            }
         }
 
         // ── SyncVar hook (fires on client when target changes) ──
@@ -106,14 +131,24 @@ namespace Empire2.NetworkBehaviours
                 return;
             }
 
-            // Valid — set SyncVar (triggers hook on all clients)
+            // Valid — set SyncVar (triggers hook on remote clients)
+            var oldTarget = syncTarget;
             syncTarget = target;
+
+            // In host mode, SyncVar hooks don't fire for the host player when
+            // the server sets the value directly. Manually invoke the hook.
+            if (isLocalPlayer)
+                OnTargetChanged(oldTarget, target);
         }
 
         [Command]
         private void CmdClearTarget()
         {
+            var oldTarget = syncTarget;
             syncTarget = null;
+
+            if (isLocalPlayer)
+                OnTargetChanged(oldTarget, null);
         }
 
         // ── Server-side forced clear ────────────────────────────

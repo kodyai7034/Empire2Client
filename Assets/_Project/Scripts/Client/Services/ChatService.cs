@@ -88,10 +88,7 @@ namespace Empire2.Client.Services
                 return;
             }
             Instance = this;
-        }
 
-        private void Start()
-        {
             NetworkClient.RegisterHandler<ChatMessage>(OnNetworkChatMessage);
         }
 

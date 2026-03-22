@@ -17,7 +17,6 @@ namespace Empire2.Client.UI.Panels
     public class LootWindowPanel : UIPanel
     {
         [Header("Loot Window")]
-        [SerializeField] private ItemDatabase itemDatabase;
         [SerializeField] private Transform itemListContainer;
         [SerializeField] private GameObject lootItemPrefab;
         [SerializeField] private Button lootAllButton;
@@ -99,7 +98,7 @@ namespace Empire2.Client.UI.Panels
             foreach (var item in currentItems)
             {
                 var itemObj = Instantiate(lootItemPrefab, itemListContainer);
-                var def = itemDatabase != null ? itemDatabase.GetItem(item.itemId) : null;
+                var def = GameDatabases.Instance.itemDatabase != null ? GameDatabases.Instance.itemDatabase.GetItem(item.itemId) : null;
                 string name = def != null ? def.itemName : $"Item #{item.itemId}";
                 var rarity = def != null ? def.rarity : ItemRarity.Common;
 
@@ -107,7 +106,8 @@ namespace Empire2.Client.UI.Panels
                 if (nameText != null)
                 {
                     nameText.text = item.count > 1 ? $"{name} x{item.count}" : name;
-                    nameText.color = RarityColors.GetColor(rarity);
+                    var c = RarityColors.GetColorRGBA(rarity);
+                    nameText.color = new Color(c.r, c.g, c.b, c.a);
                 }
 
                 var icon = itemObj.transform.Find("Icon")?.GetComponent<Image>();

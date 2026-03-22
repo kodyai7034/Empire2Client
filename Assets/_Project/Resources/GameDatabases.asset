@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b3644d5c5a7d51b4485f316e349cf6c3, type: 3}
+  m_Name: GameDatabases
+  m_EditorClassIdentifier: Empire2.ScriptableObjects::Empire2.ScriptableObjects.GameDatabases
+  raceDatabase: {fileID: 11400000, guid: 71cb1d6ed31838b47820ef85803d39f5, type: 2}
+  classDatabase: {fileID: 11400000, guid: d17a39ffdf498d74c8983f023dcbbf02, type: 2}
+  itemDatabase: {fileID: 11400000, guid: 746fe3695d17d5146a51e4ea81ae84c5, type: 2}
+  questDatabase: {fileID: 11400000, guid: 2646dd2b0b92ebc4383c78ff08593b44, type: 2}
+  abilityDatabase: {fileID: 11400000, guid: 33959c18ab1d69e40bb6e7e116acf1cd, type: 2}
+  gameConfig: {fileID: 11400000, guid: 7a1fc2fd670b0a346ae919c94c12c0aa, type: 2}

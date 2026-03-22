@@ -17,9 +17,6 @@ namespace Empire2.NetworkBehaviours
     {
         public const int SlotCount = 22;
 
-        [Header("Config")]
-        [SerializeField] private ItemDatabase itemDatabase;
-
         // Server-only: equipped item IDs indexed by EquipSlot enum (-1 = empty)
         private readonly int[] equippedItems = new int[SlotCount];
 
@@ -29,7 +26,7 @@ namespace Empire2.NetworkBehaviours
                 equippedItems[i] = -1;
         }
 
-        public ItemDatabase Database => itemDatabase;
+        public ItemDatabase Database => GameDatabases.Instance.itemDatabase;
 
         // ── Server: Equipment Operations ─────────────────────────
 
@@ -75,13 +72,13 @@ namespace Empire2.NetworkBehaviours
         /// <summary>Get stat bonus from a single stat across all equipped items.</summary>
         public int GetEquipmentStatBonus(StatType stat)
         {
-            if (itemDatabase == null) return 0;
+            if (GameDatabases.Instance.itemDatabase == null) return 0;
 
             int total = 0;
             for (int i = 0; i < SlotCount; i++)
             {
                 if (equippedItems[i] < 0) continue;
-                var def = itemDatabase.GetItem(equippedItems[i]);
+                var def = GameDatabases.Instance.itemDatabase.GetItem(equippedItems[i]);
                 if (def == null) continue;
                 total += def.statBonuses.GetStat(stat);
             }
@@ -91,13 +88,13 @@ namespace Empire2.NetworkBehaviours
         /// <summary>Get total stat bonuses from all equipped items.</summary>
         public CharacterStats GetTotalEquipmentStats()
         {
-            if (itemDatabase == null) return default;
+            if (GameDatabases.Instance.itemDatabase == null) return default;
 
             var total = new CharacterStats();
             for (int i = 0; i < SlotCount; i++)
             {
                 if (equippedItems[i] < 0) continue;
-                var def = itemDatabase.GetItem(equippedItems[i]);
+                var def = GameDatabases.Instance.itemDatabase.GetItem(equippedItems[i]);
                 if (def == null) continue;
                 total = total + def.statBonuses;
             }
@@ -191,25 +188,26 @@ namespace Empire2.NetworkBehaviours
             // Find best slot (handles paired slots like Ring1/Ring2)
             EquipSlot targetSlot = InventoryValidator.FindBestSlot(def.equipSlot, equippedItems);
 
-            // If slot is occupied, swap to inventory
+            // If slot is occupied, we need space for the swap.
+            // RemoveItem frees a slot first, so check AFTER removal.
             int existingItemId = equippedItems[(int)targetSlot];
-            if (existingItemId >= 0)
-            {
-                if (!inventory.HasFreeSlot())
-                {
-                    connectionToClient.Send(new LootResultMessage { success = false, message = "Inventory is full." });
-                    return;
-                }
-            }
 
-            // Remove from inventory
+            // Remove from inventory first (frees the slot)
             inventory.RemoveItem(inventorySlotIndex, 1);
 
-            // Swap existing item to inventory if needed
+            // Swap existing equipped item to inventory if needed
             if (existingItemId >= 0)
             {
                 equippedItems[(int)targetSlot] = -1;
-                inventory.AddItem(existingItemId, 1);
+                if (!inventory.AddItem(existingItemId, 1))
+                {
+                    // Rollback: restore equipped item and return inventory item
+                    equippedItems[(int)targetSlot] = existingItemId;
+                    inventory.AddItem(slot.ItemId, 1);
+                    SendEquipSlotUpdate(targetSlot);
+                    connectionToClient.Send(new LootResultMessage { success = false, message = "Inventory is full." });
+                    return;
+                }
             }
 
             // Equip new item

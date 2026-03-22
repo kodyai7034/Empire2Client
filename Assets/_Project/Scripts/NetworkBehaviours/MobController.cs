@@ -2,6 +2,7 @@ using Mirror;
 using Empire2.ScriptableObjects;
 using Empire2.Shared.Data;
 using Empire2.Shared.Events;
+using Empire2.Shared.Messages;
 using Empire2.Shared.StateMachine;
 using Empire2.Shared.Utility;
 using UnityEngine;
@@ -35,6 +36,7 @@ namespace Empire2.NetworkBehaviours
         private float attackSpeed;
         private float meleeRange;
         private float aggroRange;
+        private float leashRange;
         private float respawnDelay;
         private float respawnTimer;
         private bool isDead;
@@ -59,18 +61,29 @@ namespace Empire2.NetworkBehaviours
             entityEffects = GetComponent<EntityEffects>();
         }
 
+        // Cached weather multiplier — updated via ZoneWeatherChangedEvent
+        private float aggroWeatherMultiplier = 1f;
+
         public override void OnStartServer()
         {
             base.OnStartServer();
             EventBus.Subscribe<ThreatGeneratedEvent>(OnThreatGenerated);
             EventBus.Subscribe<ServerTickEvent>(OnServerTick);
+            EventBus.Subscribe<ZoneWeatherChangedEvent>(OnZoneWeatherChanged);
         }
 
         public override void OnStopServer()
         {
             EventBus.Unsubscribe<ThreatGeneratedEvent>(OnThreatGenerated);
             EventBus.Unsubscribe<ServerTickEvent>(OnServerTick);
+            EventBus.Unsubscribe<ZoneWeatherChangedEvent>(OnZoneWeatherChanged);
             base.OnStopServer();
+        }
+
+        private void OnZoneWeatherChanged(ZoneWeatherChangedEvent evt)
+        {
+            if (evt.ZoneId == mobIdentity.zoneId)
+                aggroWeatherMultiplier = evt.AggroRangeMultiplier;
         }
 
         // ── Initialization ──────────────────────────────────────
@@ -81,6 +94,7 @@ namespace Empire2.NetworkBehaviours
             attackSpeed = def.attackSpeed;
             meleeRange = def.meleeRange;
             aggroRange = def.aggroRange;
+            leashRange = def.leashRange;
             respawnDelay = def.respawnDelay;
 
             stateMachine = StateConfig.CreateNpcStateMachine();
@@ -126,7 +140,9 @@ namespace Empire2.NetworkBehaviours
 
         private void UpdateIdle()
         {
-            var player = FindClosestPlayerInRange(aggroRange);
+            // Weather reduces aggro range (fog, storm, etc.)
+            // aggroWeatherMultiplier is cached from ZoneWeatherChangedEvent — no cross-assembly reference
+            var player = FindClosestPlayerInRange(aggroRange * aggroWeatherMultiplier);
             if (player != null)
             {
                 threatTable.AddThreat(player.netId, 1f);
@@ -139,6 +155,15 @@ namespace Empire2.NetworkBehaviours
             if (!IsTargetValid())
             {
                 HandleTargetLost();
+                return;
+            }
+
+            // Leash check — too far from spawn, reset and heal
+            // Skip if spawnPosition was never set (zero vector = uninitialized mob)
+            float distFromSpawn = Vector3.Distance(transform.position, mobIdentity.spawnPosition);
+            if (mobIdentity.spawnPosition.sqrMagnitude > 0.01f && distFromSpawn > leashRange)
+            {
+                ResetToSpawn();
                 return;
             }
 
@@ -171,12 +196,10 @@ namespace Empire2.NetworkBehaviours
             if (navAgent != null && navAgent.enabled)
                 navAgent.ResetPath();
 
-            var direction = (currentTarget.transform.position - transform.position).normalized;
+            var direction = currentTarget.transform.position - transform.position;
+            direction.y = 0f;
             if (direction.sqrMagnitude > 0.01f)
-            {
-                direction.y = 0f;
-                transform.rotation = Quaternion.LookRotation(direction);
-            }
+                transform.rotation = Quaternion.LookRotation(direction.normalized);
 
             attackTimer -= deltaTime;
             if (attackTimer <= 0f)
@@ -190,7 +213,14 @@ namespace Empire2.NetworkBehaviours
         {
             respawnTimer -= deltaTime;
             if (respawnTimer <= 0f)
+            {
+                // Don't respawn while corpse still has loot — wait for loot timer or full loot
+                var lootMgr = LootManager.Instance;
+                if (lootMgr != null && lootMgr.HasLoot(netId))
+                    return;
+
                 Respawn();
+            }
         }
 
         // ── Combat ──────────────────────────────────────────────
@@ -215,13 +245,20 @@ namespace Empire2.NetworkBehaviours
 
             EventBus.Publish(new EntityDamagedEvent(
                 attackerNetId: netId, targetNetId: currentTarget.netId,
-                amount: damage, damageType: ResistType.Magic));
+                amount: damage, damageType: ResistType.Physical));
 
             EventBus.Publish(new ResourceChangedEvent(
                 entityNetId: currentTarget.netId, resourceType: ResourceType.HP,
                 oldValue: oldHP, newValue: targetResources.currentHP, maxValue: targetResources.maxHP));
 
             RpcPlayAttackAnimation();
+
+            // Server sends combat text directly (Constitution XIV)
+            currentTarget.connectionToClient?.Send(new ChatMessage
+            {
+                channel = ChatChannel.IncomingHits,
+                text = Shared.Utility.CombatTextFormatter.FormatDamageTaken(mobIdentity.syncMobName, damage)
+            });
 
             if (!targetResources.IsAlive)
             {
@@ -244,7 +281,7 @@ namespace Empire2.NetworkBehaviours
 
             EventBus.Publish(new EntityDamagedEvent(
                 attackerNetId: attackerNetId, targetNetId: netId,
-                amount: amount, damageType: ResistType.Magic));
+                amount: amount, damageType: ResistType.Physical));
 
             if (!mobResources.IsAlive)
                 ProcessDeath(attackerNetId);
@@ -415,9 +452,12 @@ namespace Empire2.NetworkBehaviours
         {
             NetworkIdentity closest = null;
             float closestDist = range;
+            var mobScene = gameObject.scene;
             foreach (var kvp in NetworkServer.connections)
             {
                 if (kvp.Value.identity == null) continue;
+                // Zone filter: only consider players in the same scene
+                if (kvp.Value.identity.gameObject.scene != mobScene) continue;
                 var resources = kvp.Value.identity.GetComponent<PlayerResources>();
                 if (resources == null || !resources.IsAlive) continue;
                 float dist = Vector3.Distance(transform.position, kvp.Value.identity.transform.position);

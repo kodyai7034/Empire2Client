@@ -22,7 +22,7 @@ namespace Empire2.ScriptableObjects
 
         public int GetPrice(int index)
         {
-            if (inventory == null || index < 0 || index >= inventory.Length) return 0;
+            if (inventory == null || index < 0 || index >= inventory.Length) return -1;
             var entry = inventory[index];
             return entry.priceOverride > 0 ? entry.priceOverride : (entry.item != null ? entry.item.buyPrice : 0);
         }

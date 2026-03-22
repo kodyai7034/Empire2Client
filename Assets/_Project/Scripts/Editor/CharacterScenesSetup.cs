@@ -498,13 +498,7 @@ public static class CharacterScenesSetup
         scaler.referenceResolution = new Vector2(1920f, 1080f);
         obj.AddComponent<UnityEngine.UI.GraphicRaycaster>();
 
-        // EventSystem
-        if (Object.FindObjectOfType<UnityEngine.EventSystems.EventSystem>() == null)
-        {
-            var es = new GameObject("EventSystem");
-            es.AddComponent<UnityEngine.EventSystems.EventSystem>();
-            es.AddComponent<UnityEngine.EventSystems.StandaloneInputModule>();
-        }
+        // EventSystem created at runtime by ClientStateManager (DontDestroyOnLoad).
 
         return obj;
     }

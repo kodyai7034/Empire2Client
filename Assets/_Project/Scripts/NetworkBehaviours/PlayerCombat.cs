@@ -1,6 +1,8 @@
 using Mirror;
+using Empire2.ScriptableObjects;
 using Empire2.Shared.Data;
 using Empire2.Shared.Events;
+using Empire2.Shared.Messages;
 using Empire2.Shared.Utility;
 using UnityEngine;
 
@@ -16,6 +18,7 @@ namespace Empire2.NetworkBehaviours
     [RequireComponent(typeof(PlayerResources))]
     [RequireComponent(typeof(PlayerTargeting))]
     [RequireComponent(typeof(EntityStateMachine))]
+    [RequireComponent(typeof(EntityEffects))]
     public class PlayerCombat : NetworkBehaviour
     {
         [Header("Combat (defaults — override from ScriptableObjects at runtime)")]
@@ -25,6 +28,7 @@ namespace Empire2.NetworkBehaviours
         // Server-only state
         private bool isAutoAttacking;
         private float attackTimer;
+        private bool deathProcessed; // Reentrancy guard for ProcessDeath
 
         // Cached references
         private PlayerCharacter playerCharacter;
@@ -33,9 +37,6 @@ namespace Empire2.NetworkBehaviours
         private EntityStateMachine stateMachine;
         private EntityEffects entityEffects;
         private PlayerEquipment playerEquipment;
-
-        [Header("Item Database (for weapon lookup)")]
-        [SerializeField] private Empire2.ScriptableObjects.ItemDatabase itemDatabase;
 
         private static readonly int AttackTriggerHash = Animator.StringToHash("Attack");
         private static readonly int IsDeadHash = Animator.StringToHash("IsDead");
@@ -55,10 +56,10 @@ namespace Empire2.NetworkBehaviours
         /// </summary>
         private float GetAttackRange()
         {
-            if (playerEquipment == null || itemDatabase == null) return meleeRange;
+            if (playerEquipment == null || GameDatabases.Instance.itemDatabase == null) return meleeRange;
             int weaponId = playerEquipment.GetEquippedItem(EquipSlot.Primary);
             if (weaponId < 0) return meleeRange;
-            var weapon = itemDatabase.GetItem(weaponId);
+            var weapon = GameDatabases.Instance.itemDatabase.GetItem(weaponId);
             if (weapon == null || weapon.itemType != ItemType.Weapon) return meleeRange;
             return weapon.weaponRange > 0f ? weapon.weaponRange : meleeRange;
         }
@@ -68,10 +69,10 @@ namespace Empire2.NetworkBehaviours
         /// </summary>
         private float GetAttackSpeed()
         {
-            if (playerEquipment == null || itemDatabase == null) return attackSpeed;
+            if (playerEquipment == null || GameDatabases.Instance.itemDatabase == null) return attackSpeed;
             int weaponId = playerEquipment.GetEquippedItem(EquipSlot.Primary);
             if (weaponId < 0) return attackSpeed;
-            var weapon = itemDatabase.GetItem(weaponId);
+            var weapon = GameDatabases.Instance.itemDatabase.GetItem(weaponId);
             if (weapon == null || weapon.itemType != ItemType.Weapon) return attackSpeed;
             return weapon.weaponAttackSpeed > 0f ? weapon.weaponAttackSpeed : attackSpeed;
         }
@@ -136,8 +137,9 @@ namespace Empire2.NetworkBehaviours
                 return; // PvP not yet supported without zone manager access
             }
 
-            // Transition to Combat state
-            stateMachine.TryTransition(EntityState.Combat);
+            // Transition to Combat state — abort if transition rejected
+            if (!stateMachine.TryTransition(EntityState.Combat))
+                return;
 
             isAutoAttacking = true;
             attackTimer = 0f; // First attack fires immediately
@@ -172,9 +174,15 @@ namespace Empire2.NetworkBehaviours
                 return;
             }
 
-            // Determine target type: player or mob
-            var targetResources = target.GetComponent<PlayerResources>();
+            // Re-validate target type (prevents PvP bypass via retarget during auto-attack)
             var targetMob = target.GetComponent<MobController>();
+            if (targetMob == null)
+            {
+                StopAutoAttack();
+                return;
+            }
+
+            var targetResources = target.GetComponent<PlayerResources>();
 
             // Stop if target is dead (check both player and mob)
             bool targetAlive = false;
@@ -228,6 +236,19 @@ namespace Empire2.NetworkBehaviours
 
             RpcPlayAttackAnimation();
 
+            // Server sends combat text directly (Constitution XIV)
+            var targetName = targetCharacter.characterName;
+            connectionToClient?.Send(new ChatMessage
+            {
+                channel = ChatChannel.MyHits,
+                text = CombatTextFormatter.FormatDamageDealt(targetName, damage)
+            });
+            target.connectionToClient?.Send(new ChatMessage
+            {
+                channel = ChatChannel.IncomingHits,
+                text = CombatTextFormatter.FormatDamageTaken(playerCharacter.characterName, damage)
+            });
+
             // Process damage shields on the target (reflects damage back to us)
             var targetEffects = target.GetComponent<EntityEffects>();
             if (targetEffects != null)
@@ -253,6 +274,14 @@ namespace Empire2.NetworkBehaviours
 
             RpcPlayAttackAnimation();
 
+            // Server sends combat text directly (Constitution XIV)
+            var mobName = target.GetComponent<MobIdentity>()?.syncMobName ?? "Unknown";
+            connectionToClient?.Send(new ChatMessage
+            {
+                channel = ChatChannel.MyHits,
+                text = CombatTextFormatter.FormatDamageDealt(mobName, damage)
+            });
+
             // Process damage shields on the mob (reflects damage back to us)
             var targetEffects = target.GetComponent<EntityEffects>();
             if (targetEffects != null)
@@ -264,6 +293,10 @@ namespace Empire2.NetworkBehaviours
         [Server]
         public void ProcessDeath(uint killerNetId)
         {
+            // Reentrancy guard — prevent double death from simultaneous damage sources
+            if (deathProcessed) return;
+            deathProcessed = true;
+
             // Stop our own auto-attack if active
             isAutoAttacking = false;
 
@@ -279,15 +312,34 @@ namespace Empire2.NetworkBehaviours
             // Play death animation
             RpcPlayDeathAnimation();
 
-            // Award XP via event (GroupManager handles group split or solo award)
+            // Server sends death text + XP award (Constitution XIV)
+            string deadName = playerCharacter.characterName;
             if (NetworkServer.spawned.TryGetValue(killerNetId, out var killerIdentity))
             {
+                string killerName = killerIdentity.GetComponent<PlayerCharacter>()?.characterName
+                    ?? killerIdentity.GetComponent<MobIdentity>()?.syncMobName
+                    ?? "Unknown";
+
+                // Death text to killer
+                killerIdentity.connectionToClient?.Send(new ChatMessage
+                {
+                    channel = ChatChannel.System,
+                    text = CombatTextFormatter.FormatKill(deadName)
+                });
+
+                // Death text to the dying player
+                connectionToClient?.Send(new ChatMessage
+                {
+                    channel = ChatChannel.System,
+                    text = CombatTextFormatter.FormatDeath(deadName, killerName)
+                });
+
                 int killerLevel = killerIdentity.GetComponent<PlayerCharacter>()?.level ?? 1;
                 int baseXP = XPReward.CalculateKillXP(killerLevel, playerCharacter.level);
                 EventBus.Publish(new XPAwardRequestedEvent(killerNetId, playerCharacter.level, baseXP));
             }
 
-            // Respawn is handled by ServerGameManager, which subscribes to
+            // Corpse creation + respawn handled by server managers that subscribe to
             // EntityDiedEvent via EventBus. No direct reference needed.
         }
 
@@ -305,6 +357,10 @@ namespace Empire2.NetworkBehaviours
 
         // ── Animation RPCs ──────────────────────────────────────
 
+        // Layer indices matching CharacterAnimator.controller
+        private const int UpperBodyLayer = 1;
+        private const int FullBodyOverrideLayer = 2;
+
         [ClientRpc]
         private void RpcPlayAttackAnimation()
         {
@@ -313,7 +369,13 @@ namespace Empire2.NetworkBehaviours
             {
                 var animator = model.CurrentModel.GetComponent<Animator>();
                 if (animator != null)
+                {
+                    // Enable upper body layer for attack, then reset after clip
+                    if (UpperBodyLayer < animator.layerCount)
+                        animator.SetLayerWeight(UpperBodyLayer, 1f);
                     animator.SetTrigger(AttackTriggerHash);
+                    StartCoroutine(ResetLayerWeightAfterDelay(animator, UpperBodyLayer, 0.6f));
+                }
             }
         }
 
@@ -325,7 +387,12 @@ namespace Empire2.NetworkBehaviours
             {
                 var animator = model.CurrentModel.GetComponent<Animator>();
                 if (animator != null)
+                {
                     animator.SetBool(IsDeadHash, true);
+                    // Death uses full body override layer
+                    if (FullBodyOverrideLayer < animator.layerCount)
+                        animator.SetLayerWeight(FullBodyOverrideLayer, 1f);
+                }
             }
         }
 
@@ -335,6 +402,7 @@ namespace Empire2.NetworkBehaviours
         [Server]
         public void ResetDeathAnimation()
         {
+            deathProcessed = false; // Reset reentrancy guard on respawn
             RpcResetDeathAnimation();
         }
 
@@ -346,8 +414,20 @@ namespace Empire2.NetworkBehaviours
             {
                 var animator = model.CurrentModel.GetComponent<Animator>();
                 if (animator != null)
+                {
                     animator.SetBool(IsDeadHash, false);
+                    // Reset full body override on respawn
+                    if (FullBodyOverrideLayer < animator.layerCount)
+                        animator.SetLayerWeight(FullBodyOverrideLayer, 0f);
+                }
             }
+        }
+
+        private System.Collections.IEnumerator ResetLayerWeightAfterDelay(Animator anim, int layer, float delay)
+        {
+            yield return new WaitForSeconds(delay);
+            if (anim != null && layer < anim.layerCount)
+                anim.SetLayerWeight(layer, 0f);
         }
     }
 }

@@ -1,4 +1,5 @@
 using UnityEngine;
+using Empire2.Shared.Utility;
 
 namespace Empire2.ScriptableObjects
 {
@@ -10,9 +11,10 @@ namespace Empire2.ScriptableObjects
         public float exponent = 2.1f;
         public int maxLevel = 50;
 
+        /// <summary>Delegates to Shared XPCurve utility — single source of truth for the formula.</summary>
         public int XPRequiredForLevel(int level)
         {
-            return Mathf.RoundToInt(baseMultiplier * Mathf.Pow(level, exponent));
+            return XPCurve.XPRequiredForLevel(level, exponent);
         }
     }
 }

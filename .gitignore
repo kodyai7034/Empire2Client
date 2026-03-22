@@ -42,6 +42,10 @@ Thumbs.db
 *.unitypackage
 *.app
 
+# Third-party asset packs (imported via Unity Package Manager, not committed)
+# The Mob prefab references these by modelIndex — they must be imported locally.
+Assets/HEROIC FANTASY CREATURES FULL PACK VOL 1/
+
 # Crashlytics
 crashlytics-build.properties
 

@@ -3,6 +3,7 @@ using Empire2.Client.Services;
 using Empire2.ScriptableObjects;
 using Empire2.Shared.Data;
 using Empire2.Shared.Messages;
+using Empire2.Shared.Utility;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -34,12 +35,8 @@ namespace Empire2.Client.UI
 
         [Header("Model Preview")]
         [SerializeField] private Transform modelSpawnPoint;
-        [SerializeField] private GameObject[] raceModelPrefabs;
         [SerializeField] private float modelRotateSpeed = 30f;
         [SerializeField] private RuntimeAnimatorController idleAnimatorController;
-
-        [Header("Race Definitions")]
-        [SerializeField] private RaceDefinition[] raceDefinitions;
 
         [Header("Navigation")]
         [SerializeField] private GameObject characterSelectPanel;
@@ -49,9 +46,9 @@ namespace Empire2.Client.UI
         [SerializeField] private Button backButton;
         [SerializeField] private Text statusText;
 
-        private const int MaxBonusPoints = 30;
-        private const int MaxPointsPerStat = 20;
-        private const int NumStats = 7;
+        private static readonly int MaxBonusPoints = StatAllocationValidator.MaxBonusPoints;
+        private static readonly int MaxPointsPerStat = StatAllocationValidator.MaxPointsPerStat;
+        private static readonly int NumStats = StatAllocationValidator.StatCount;
 
         private RaceType selectedRace;
         private ClassType selectedClass;
@@ -116,9 +113,10 @@ namespace Empire2.Client.UI
         private void BuildRaceStatsLookup()
         {
             raceBaseStats = new Dictionary<RaceType, CharacterStats>();
-            if (raceDefinitions == null) return;
+            var raceDb = GameDatabases.Instance?.raceDatabase;
+            if (raceDb?.races == null) return;
 
-            foreach (var def in raceDefinitions)
+            foreach (var def in raceDb.races)
             {
                 if (def != null)
                     raceBaseStats[def.raceType] = def.baseStats;
@@ -130,10 +128,10 @@ namespace Empire2.Client.UI
             foreach (Transform child in raceButtonParent)
                 Destroy(child.gameObject);
 
-            if (raceDefinitions != null && raceDefinitions.Length > 0)
+            var raceDb = GameDatabases.Instance?.raceDatabase;
+            if (raceDb?.races != null && raceDb.races.Length > 0)
             {
-                // Use ScriptableObject definitions (preferred)
-                foreach (var def in raceDefinitions)
+                foreach (var def in raceDb.races)
                 {
                     if (def == null) continue;
                     var btn = Instantiate(raceButtonPrefab, raceButtonParent);
@@ -176,18 +174,24 @@ namespace Empire2.Client.UI
             UpdateUI();
         }
 
-        private void SpawnRaceModel(RaceType race)
+        private void SpawnRaceModel(RaceType race, ClassType? classOverride = null)
         {
             if (currentModel != null)
                 Destroy(currentModel);
 
-            int index = (int)race;
-            if (raceModelPrefabs == null || index >= raceModelPrefabs.Length || raceModelPrefabs[index] == null)
-                return;
+            var raceDef = GameDatabases.Instance?.raceDatabase?.GetRace(race);
+            if (raceDef == null) return;
+
+            // Use class-specific model if class is selected (warriors get plate, casters get robes)
+            var prefab = classOverride.HasValue
+                ? raceDef.GetModelForClass(classOverride.Value)
+                : raceDef.modelPrefab;
+            if (prefab == null) prefab = raceDef.modelPrefab;
+            if (prefab == null) return;
 
             var spawnPos = modelSpawnPoint != null ? modelSpawnPoint.position : Vector3.zero;
             var spawnRot = modelSpawnPoint != null ? modelSpawnPoint.rotation : Quaternion.identity;
-            currentModel = Instantiate(raceModelPrefabs[index], spawnPos, spawnRot);
+            currentModel = Instantiate(prefab, spawnPos, spawnRot);
 
             if (idleAnimatorController != null)
             {
@@ -228,6 +232,11 @@ namespace Empire2.Client.UI
         {
             selectedClass = cls;
             classSelected = true;
+
+            // Re-spawn model with class-appropriate armor variant
+            if (raceSelected)
+                SpawnRaceModel(selectedRace, cls);
+
             UpdateUI();
         }
 

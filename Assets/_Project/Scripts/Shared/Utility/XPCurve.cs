@@ -1,4 +1,4 @@
-using UnityEngine;
+using System;
 
 namespace Empire2.Shared.Utility
 {
@@ -6,7 +6,7 @@ namespace Empire2.Shared.Utility
     {
         public static int XPRequiredForLevel(int level, float exponent = 2.1f)
         {
-            return Mathf.RoundToInt(100f * Mathf.Pow(level, exponent));
+            return (int)Math.Round(100.0 * Math.Pow(level, exponent));
         }
 
         public static int TotalXPForLevel(int level, float exponent = 2.1f)

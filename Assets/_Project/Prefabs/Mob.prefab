@@ -14,6 +14,8 @@ GameObject:
   - component: {fileID: 1133719221977714944}
   - component: {fileID: 6452192277620607236}
   - component: {fileID: 2276337755591346787}
+  - component: {fileID: 5410067627869096213}
+  - component: {fileID: 8129094202295661494}
   m_Layer: 0
   m_Name: Mob
   m_TagString: Untagged
@@ -92,19 +94,7 @@ MonoBehaviour:
   syncDirection: 0
   syncMode: 0
   syncInterval: 0
-  modelPrefabs:
-  - {fileID: 226104918546255321, guid: 2456826848847ea43882aaf1c6cea49d, type: 3}
-  - {fileID: 3878245741006865242, guid: 8dc314c4da0e14e488335029cb05306c, type: 3}
-  - {fileID: 3872550707917478989, guid: 415dc538116e1494786177316122802c, type: 3}
-  syncMobName: 
-  syncLevel: 0
-  syncClassType: 0
-  syncMaxHP: 0
-  syncCurrentHP: 0
-  syncMaxMana: 0
-  syncCurrentMana: 0
   syncState: 0
-  syncModelIndex: 0
 --- !u!195 &6452192277620607236
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -143,3 +133,77 @@ MonoBehaviour:
   syncDirection: 0
   syncMode: 0
   syncInterval: 0
+--- !u!114 &5410067627869096213
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 302426244182980531}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 353f6183d9ca2884fbd434a38903af63, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Empire2.NetworkBehaviours::Empire2.NetworkBehaviours.MobIdentity
+  syncMethod: 0
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  modelPrefabs:
+  - {fileID: 7578528554408039039, guid: 8458f50765dd8064d89a1b7a3ab6a21d, type: 3}
+  - {fileID: 127016, guid: 761c889308c678f48bcf8ce47953a4b0, type: 3}
+  - {fileID: 2872082521720472955, guid: 4bce4cac38bc36c41b64b43e529a9e1c, type: 3}
+  - {fileID: 5327971420471038865, guid: 12b638ea766c5294081fa918ba0996c0, type: 3}
+  - {fileID: 306882876510475115, guid: 746041d87bbb1934aa613f48eff3b825, type: 3}
+  - {fileID: 113510337093119635, guid: 219d9dc8fc9f9b5449b86d4808abdec3, type: 3}
+  - {fileID: 153244, guid: 9b93a6e74d8b43449bd2d977d5252e48, type: 3}
+  - {fileID: 2730412527607165257, guid: 90d641864f25fd14bbb9c882b2d00fc0, type: 3}
+  - {fileID: 5642641287588901561, guid: 5f0706883a962914493653ef8cb5bc61, type: 3}
+  - {fileID: 1622190705950947033, guid: 01c66aca1c8b6ce4895096e89131f5fa, type: 3}
+  - {fileID: 2161097644017189955, guid: 09efc08a66079d1489a0aee5d107d882, type: 3}
+  - {fileID: 1005806008958709862, guid: 24482ef7632aa6042b45735370df80ec, type: 3}
+  - {fileID: 2826394659216291242, guid: 1e337205febf0bb4384ee08cc2e75c1d, type: 3}
+  - {fileID: 5134878664520601869, guid: e040fed9364558541bb6583b064025c2, type: 3}
+  - {fileID: 8931416526484982432, guid: 2a972a4ce5036c2459c4bea45ef9921d, type: 3}
+  - {fileID: 2285651312233033321, guid: 545049a8805ff014ab5a0aaaca65c28f, type: 3}
+  - {fileID: 4647756248667577064, guid: 36e4b3d4634e64f4989a45741cdd7c3a, type: 3}
+  - {fileID: 8122142127718177461, guid: 647af1557e9e1cf4db93f7fbd35d1ab1, type: 3}
+  syncMobName: 
+  syncLevel: 0
+  syncClassType: 0
+  syncModelIndex: 0
+  stats:
+    strength: 0
+    stamina: 0
+    agility: 0
+    dexterity: 0
+    intelligence: 0
+    wisdom: 0
+    charisma: 0
+  spawnPosition: {x: 0, y: 0, z: 0}
+  lootTable: {fileID: 0}
+  aggroSFX: {fileID: 0}
+  attackSFX: {fileID: 0}
+  deathSFX: {fileID: 0}
+  factionId: 0
+  factionHit: 0
+--- !u!114 &8129094202295661494
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 302426244182980531}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d7701d0fd2b0174293bc5a70373b23e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Empire2.NetworkBehaviours::Empire2.NetworkBehaviours.MobResources
+  syncMethod: 0
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  syncMaxHP: 0
+  syncCurrentHP: 0
+  syncMaxMana: 0
+  syncCurrentMana: 0

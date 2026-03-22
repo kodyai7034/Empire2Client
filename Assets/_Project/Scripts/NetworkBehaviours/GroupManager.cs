@@ -275,6 +275,10 @@ namespace Empire2.NetworkBehaviours
             if (Time.time > invite.ExpiresAt)
                 return false;
 
+            // Target may have joined a group since the invite was sent
+            if (IsInGroup(targetNetId))
+                return false;
+
             // Validate inviter is still connected
             if (!NetworkServer.spawned.ContainsKey(invite.InviterNetId))
                 return false;

@@ -1,23 +1,9 @@
 using Empire2.Shared.Data;
-using UnityEngine;
 
 namespace Empire2.Shared.Utility
 {
     public static class RarityColors
     {
-        public static Color GetColor(ItemRarity rarity)
-        {
-            return rarity switch
-            {
-                ItemRarity.Common => Color.white,
-                ItemRarity.Uncommon => new Color(0.12f, 1f, 0f),       // Green
-                ItemRarity.Rare => new Color(0.25f, 0.5f, 1f),         // Blue
-                ItemRarity.Epic => new Color(0.64f, 0.21f, 0.93f),     // Purple
-                ItemRarity.Legendary => new Color(1f, 0.5f, 0f),       // Orange
-                _ => Color.white
-            };
-        }
-
         public static string GetColorHex(ItemRarity rarity)
         {
             return rarity switch
@@ -29,6 +15,34 @@ namespace Empire2.Shared.Utility
                 ItemRarity.Legendary => "#FF8000",
                 _ => "#FFFFFF"
             };
+        }
+
+        /// <summary>
+        /// Parse hex color to RGBA floats (0-1). Avoids UnityEngine.Color dependency in Shared.
+        /// Returns (r, g, b, 1) for a #RRGGBB string.
+        /// </summary>
+        public static (float r, float g, float b, float a) GetColorRGBA(ItemRarity rarity)
+        {
+            string hex = GetColorHex(rarity);
+            float r = ParseHexByte(hex, 1) / 255f;
+            float g = ParseHexByte(hex, 3) / 255f;
+            float b = ParseHexByte(hex, 5) / 255f;
+            return (r, g, b, 1f);
+        }
+
+        private static int ParseHexByte(string hex, int offset)
+        {
+            int hi = HexVal(hex[offset]);
+            int lo = HexVal(hex[offset + 1]);
+            return hi * 16 + lo;
+        }
+
+        private static int HexVal(char c)
+        {
+            if (c >= '0' && c <= '9') return c - '0';
+            if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+            if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+            return 0;
         }
     }
 }

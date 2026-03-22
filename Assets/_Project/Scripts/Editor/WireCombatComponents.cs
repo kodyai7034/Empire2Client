@@ -51,22 +51,13 @@ public static class WireCombatComponents
     {
         var scene = EditorSceneManager.OpenScene("Assets/_Project/Scenes/World.unity");
 
-        // Find or create UI Canvas for CombatLogBridge
+        // CombatLogBridge deleted (Constitution XIV) — server sends ChatMessage directly.
+        // Legacy: this script used to add CombatLogBridge and ChatWindowManager to the
+        // World scene UI Canvas. All gameplay UI is now created by GameplayUIManager at runtime.
+        // MasterSetup.CleanLegacyWorldUI removes any leftover UI from the World scene.
         var uiCanvas = GameObject.Find("UI Canvas");
         if (uiCanvas != null)
         {
-            if (uiCanvas.GetComponent<Empire2.Client.UI.Chat.CombatLogBridge>() == null)
-            {
-                uiCanvas.AddComponent<Empire2.Client.UI.Chat.CombatLogBridge>();
-                Debug.Log("[WireCombat] Added CombatLogBridge to UI Canvas.");
-            }
-
-            // Ensure ChatWindowManager is present
-            if (uiCanvas.GetComponent<Empire2.Client.UI.Chat.ChatWindowManager>() == null)
-            {
-                uiCanvas.AddComponent<Empire2.Client.UI.Chat.ChatWindowManager>();
-                Debug.Log("[WireCombat] Added ChatWindowManager to UI Canvas.");
-            }
         }
         else
         {

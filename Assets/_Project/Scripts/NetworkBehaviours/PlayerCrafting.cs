@@ -17,7 +17,8 @@ namespace Empire2.NetworkBehaviours
     public class PlayerCrafting : NetworkBehaviour
     {
         private readonly Dictionary<Tradeskill, int> skillLevels = new();
-        private static readonly System.Random rng = new();
+        [System.ThreadStatic] private static System.Random _rng;
+        private static System.Random rng => _rng ??= new System.Random();
 
         public int GetSkillLevel(Tradeskill skill)
         {
@@ -105,18 +106,12 @@ namespace Empire2.NetworkBehaviours
             float roll = (float)rng.NextDouble();
             bool success = CraftingCalculator.AttemptCraft(playerSkill, recipe.minimumSkill, roll);
 
+            bool itemGranted = true;
             if (success)
             {
                 // Create output item
                 if (!inventory.AddItem(recipe.outputItemId, recipe.outputQuantity))
-                {
-                    connectionToClient?.Send(new CraftingResultMessage
-                    {
-                        success = false, message = "Inventory full — item lost!",
-                        newSkillLevel = playerSkill
-                    });
-                    return;
-                }
+                    itemGranted = false; // Item lost, but skill gain still applies
             }
 
             // Roll for skill gain (on success or failure — EQ allowed both)
@@ -129,9 +124,14 @@ namespace Empire2.NetworkBehaviours
             }
 
             int newSkill = GetSkillLevel(recipe.tradeskill);
-            string msg = success
-                ? $"You have created {recipe.recipeName}!" + (gained ? $" ({recipe.tradeskill} skill increased to {newSkill})" : "")
-                : "You failed to craft the item." + (gained ? $" ({recipe.tradeskill} skill increased to {newSkill})" : " Materials lost.");
+            string skillMsg = gained ? $" ({recipe.tradeskill} skill increased to {newSkill})" : "";
+            string msg;
+            if (success && itemGranted)
+                msg = $"You have created {recipe.recipeName}!{skillMsg}";
+            else if (success && !itemGranted)
+                msg = $"Craft succeeded but inventory full — item lost!{skillMsg}";
+            else
+                msg = $"You failed to craft the item. Materials lost.{skillMsg}";
 
             connectionToClient?.Send(new CraftingResultMessage
             {

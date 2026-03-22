@@ -18,7 +18,6 @@ namespace Empire2.Client.UI.Panels
     public class InventoryPanel : UIPanel
     {
         [Header("Inventory")]
-        [SerializeField] private ItemDatabase itemDatabase;
         [SerializeField] private Transform slotContainer;
         [SerializeField] private GameObject slotPrefab;
 
@@ -101,7 +100,7 @@ namespace Empire2.Client.UI.Panels
                     continue;
                 }
 
-                var def = itemDatabase != null ? itemDatabase.GetItem(slot.ItemId) : null;
+                var def = GameDatabases.Instance.itemDatabase != null ? GameDatabases.Instance.itemDatabase.GetItem(slot.ItemId) : null;
                 slotUIs[i].SetItem(def, slot.StackCount);
             }
         }
@@ -114,7 +113,7 @@ namespace Empire2.Client.UI.Panels
             var slot = service.InventorySlots[slotIndex];
             if (slot.IsEmpty) return;
 
-            var def = itemDatabase != null ? itemDatabase.GetItem(slot.ItemId) : null;
+            var def = GameDatabases.Instance.itemDatabase != null ? GameDatabases.Instance.itemDatabase.GetItem(slot.ItemId) : null;
             if (def == null) return;
 
             // Equippable → equip
@@ -143,7 +142,7 @@ namespace Empire2.Client.UI.Panels
             var slot = service.InventorySlots[slotIndex];
             if (slot.IsEmpty) return;
 
-            var def = itemDatabase != null ? itemDatabase.GetItem(slot.ItemId) : null;
+            var def = GameDatabases.Instance.itemDatabase != null ? GameDatabases.Instance.itemDatabase.GetItem(slot.ItemId) : null;
             if (def == null) return;
 
             ItemTooltip.Instance?.Show(def, slotRect);
@@ -197,7 +196,10 @@ namespace Empire2.Client.UI.Panels
                 stackText.text = stackCount > 1 ? stackCount.ToString() : "";
 
             if (borderImage != null)
-                borderImage.color = RarityColors.GetColor(def.rarity);
+            {
+                var c = RarityColors.GetColorRGBA(def.rarity);
+                borderImage.color = new Color(c.r, c.g, c.b, c.a);
+            }
         }
 
         public void OnPointerClick()

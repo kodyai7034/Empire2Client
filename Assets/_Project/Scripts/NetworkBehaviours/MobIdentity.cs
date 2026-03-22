@@ -29,11 +29,14 @@ namespace Empire2.NetworkBehaviours
         [HideInInspector] public AudioClip deathSFX;
         [HideInInspector] public int factionId;
         [HideInInspector] public int factionHit;
+        [HideInInspector] public int zoneId;
 
         // Client-only
         private GameObject currentModel;
         private UnityEngine.UI.Text cachedNameText;
         private Canvas cachedNameplateCanvas;
+        private int lastDisplayedHP = -1;
+        private bool lastDisplayedDead;
 
         // Sibling reference for nameplate HP display
         private MobResources mobResources;
@@ -85,17 +88,27 @@ namespace Empire2.NetworkBehaviours
 
         private void ClientUpdate()
         {
+            // Only rebuild nameplate text when HP or alive state changes
             if (cachedNameText != null)
             {
                 bool dead = mobResources != null && !mobResources.IsAlive;
-                if (dead)
-                    cachedNameText.text = $"{syncMobName}\n<color=#888>Dead</color>";
-                else if (mobResources != null)
-                    cachedNameText.text = $"{syncMobName}\nLv{syncLevel} {syncClassType}\n{mobResources.syncCurrentHP}/{mobResources.syncMaxHP}";
-                else
-                    cachedNameText.text = $"{syncMobName}\nLv{syncLevel} {syncClassType}";
+                int currentHP = mobResources != null ? mobResources.syncCurrentHP : -1;
+
+                if (dead != lastDisplayedDead || currentHP != lastDisplayedHP)
+                {
+                    lastDisplayedDead = dead;
+                    lastDisplayedHP = currentHP;
+
+                    if (dead)
+                        cachedNameText.text = $"{syncMobName}\n<color=#888>Dead</color>";
+                    else if (mobResources != null)
+                        cachedNameText.text = $"{syncMobName}\nLv{syncLevel} {syncClassType}\n{mobResources.syncCurrentHP}/{mobResources.syncMaxHP}";
+                    else
+                        cachedNameText.text = $"{syncMobName}\nLv{syncLevel} {syncClassType}";
+                }
             }
 
+            // Billboard — must run every frame
             if (cachedNameplateCanvas != null && Camera.main != null)
                 cachedNameplateCanvas.transform.rotation = Camera.main.transform.rotation;
         }

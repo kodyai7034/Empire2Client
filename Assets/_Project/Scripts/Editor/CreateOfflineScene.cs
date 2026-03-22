@@ -31,20 +31,20 @@ public static class CreateOfflineScene
         cam.clearFlags = CameraClearFlags.SolidColor;
         cam.backgroundColor = new Color(0.05f, 0.05f, 0.12f);
 
-        // ── EventSystem ──
-        var esObj = new GameObject("EventSystem");
-        esObj.AddComponent<UnityEngine.EventSystems.EventSystem>();
-        esObj.AddComponent<UnityEngine.EventSystems.StandaloneInputModule>();
+        // EventSystem is created at runtime by ClientStateManager (DontDestroyOnLoad).
+        // Do NOT bake one into the scene — causes duplicates on scene transitions.
 
         // ── NetworkManager ──
         var nmObj = new GameObject("NetworkManager");
         var transport = nmObj.AddComponent<kcp2k.KcpTransport>();
+        nmObj.AddComponent<Mirror.SceneInterestManagement>();
         var gnm = nmObj.AddComponent<Empire2.GameNetworkManager>();
         var auth = nmObj.AddComponent<Empire2.Server.ServerAuthenticator>();
         nmObj.AddComponent<Empire2.Server.Persistence.SupabaseDataAccessProvider>();
         nmObj.AddComponent<Empire2.Server.ServerCharacterManager>();
         nmObj.AddComponent<Empire2.Server.ServerGameManager>();
         nmObj.AddComponent<Empire2.Server.ServerHeartbeat>();
+        nmObj.AddComponent<Empire2.Server.MobSpawner>();
 
         // Wire transport + authenticator + player prefab
         var nmSo = new SerializedObject(gnm);
@@ -53,6 +53,29 @@ public static class CreateOfflineScene
         var playerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Player.prefab");
         var ppProp = nmSo.FindProperty("playerPrefab");
         if (ppProp != null) ppProp.objectReferenceValue = playerPrefab;
+
+        // Register network-spawnable prefabs (Mob, PlayerCorpse, Soulbinder)
+        var spawnPrefabs = nmSo.FindProperty("spawnPrefabs");
+        if (spawnPrefabs != null)
+        {
+            spawnPrefabs.ClearArray();
+            string[] prefabPaths = {
+                "Assets/_Project/Prefabs/Mob.prefab",
+                "Assets/_Project/Prefabs/PlayerCorpse.prefab",
+                "Assets/_Project/Prefabs/SoulbinderNPC.prefab"
+            };
+            foreach (var path in prefabPaths)
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                if (prefab != null)
+                {
+                    int idx = spawnPrefabs.arraySize;
+                    spawnPrefabs.InsertArrayElementAtIndex(idx);
+                    spawnPrefabs.GetArrayElementAtIndex(idx).objectReferenceValue = prefab;
+                }
+            }
+        }
+
         nmSo.ApplyModifiedPropertiesWithoutUndo();
 
         // ── ClientServices ──
@@ -61,6 +84,16 @@ public static class CreateOfflineScene
         svcObj.AddComponent<Empire2.Client.Services.ClientCharacterService>();
         svcObj.AddComponent<Empire2.Client.Services.ServerListService>();
         svcObj.AddComponent<Empire2.Client.Services.ChatService>();
+        svcObj.AddComponent<Empire2.Client.Services.ClientWeatherService>();
+        svcObj.AddComponent<Empire2.Client.Services.ClientInventoryService>();
+        svcObj.AddComponent<Empire2.Client.Services.ClientGroupService>();
+        svcObj.AddComponent<Empire2.Client.Services.ClientQuestService>();
+        svcObj.AddComponent<Empire2.Client.Services.ClientGuildService>();
+        svcObj.AddComponent<Empire2.Client.Services.ClientTradeService>();
+        svcObj.AddComponent<Empire2.Client.Services.ClientSocialService>();
+        svcObj.AddComponent<Empire2.Client.Services.ClientShopService>();
+        svcObj.AddComponent<Empire2.Client.Services.ClientCraftingService>();
+        svcObj.AddComponent<Empire2.Client.Services.ClientCorpseService>();
 
         // ── ClientStateManager ──
         var csmObj = new GameObject("ClientStateManager");

@@ -15,7 +15,6 @@ namespace Empire2.NetworkBehaviours
     {
         [Header("Vendor Config")]
         [SerializeField] private ShopDefinition shopDefinition;
-        [SerializeField] private ItemDatabase itemDatabase;
         [SerializeField] private float interactionRange = 10f;
 
         [SyncVar] public string vendorName;
@@ -61,6 +60,7 @@ namespace Empire2.NetworkBehaviours
             if (entry.item == null) return;
 
             int price = shopDefinition.GetPrice(shopIndex);
+            if (price < 0) return; // Invalid shop entry
             var pc = sender.identity.GetComponent<PlayerCharacter>();
             var inventory = sender.identity.GetComponent<PlayerInventory>();
             if (pc == null || inventory == null) return;
@@ -86,7 +86,7 @@ namespace Empire2.NetworkBehaviours
         {
             if (sender?.identity == null) return;
             if (!IsInRange(sender.identity.transform)) return;
-            if (itemDatabase == null) return;
+            if (GameDatabases.Instance.itemDatabase == null) return;
 
             var pc = sender.identity.GetComponent<PlayerCharacter>();
             var inventory = sender.identity.GetComponent<PlayerInventory>();
@@ -95,7 +95,7 @@ namespace Empire2.NetworkBehaviours
             var slot = inventory.GetSlot(inventorySlotIndex);
             if (slot.IsEmpty) return;
 
-            var itemDef = itemDatabase.GetItem(slot.ItemId);
+            var itemDef = GameDatabases.Instance.itemDatabase.GetItem(slot.ItemId);
             if (itemDef == null || !itemDef.IsSellable)
             {
                 sender.Send(new ShopResultMessage { success = false, message = "Cannot sell this item.", newGold = pc.gold });
@@ -118,6 +118,8 @@ namespace Empire2.NetworkBehaviours
 
         // ── Client Visuals ───────────────────────────────────────
 
+        private Transform cachedNameplate;
+
         public override void OnStartClient()
         {
             base.OnStartClient();
@@ -129,6 +131,7 @@ namespace Empire2.NetworkBehaviours
             var canvasObj = new GameObject("VendorNameplate");
             canvasObj.transform.SetParent(transform);
             canvasObj.transform.localPosition = new Vector3(0f, 2.5f, 0f);
+            cachedNameplate = canvasObj.transform;
 
             var canvas = canvasObj.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.WorldSpace;
@@ -161,13 +164,8 @@ namespace Empire2.NetworkBehaviours
 
         private void Update()
         {
-            // Billboard nameplate
-            if (isClient)
-            {
-                var nameplate = transform.Find("VendorNameplate");
-                if (nameplate != null && Camera.main != null)
-                    nameplate.rotation = Camera.main.transform.rotation;
-            }
+            if (isClient && cachedNameplate != null && Camera.main != null)
+                cachedNameplate.rotation = Camera.main.transform.rotation;
         }
     }
 }

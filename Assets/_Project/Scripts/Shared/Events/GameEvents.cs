@@ -332,15 +332,39 @@ namespace Empire2.Shared.Events
     {
         public readonly int ConnectionId;
         public readonly int DestinationZoneId;
-        public readonly UnityEngine.Vector3 DestinationPosition;
+        public readonly float DestPosX, DestPosY, DestPosZ;
         public readonly float DestinationRotation;
 
-        public ZoneTransitionRequestEvent(int connectionId, int destinationZoneId, UnityEngine.Vector3 destinationPosition, float destinationRotation)
+        public ZoneTransitionRequestEvent(int connectionId, int destinationZoneId, float destPosX, float destPosY, float destPosZ, float destinationRotation)
         {
             ConnectionId = connectionId;
             DestinationZoneId = destinationZoneId;
-            DestinationPosition = destinationPosition;
+            DestPosX = destPosX;
+            DestPosY = destPosY;
+            DestPosZ = destPosZ;
             DestinationRotation = destinationRotation;
+        }
+    }
+
+    // ── Weather Events ────────────────────────────────────────────
+
+    /// <summary>
+    /// Published by ZoneWeatherManager (server) when weather changes in a zone.
+    /// MobController subscribes for aggro multiplier. Server sets player SyncVars for speed.
+    /// </summary>
+    public readonly struct ZoneWeatherChangedEvent
+    {
+        public readonly int ZoneId;
+        public readonly WeatherType WeatherType;
+        public readonly float AggroRangeMultiplier;
+        public readonly float MoveSpeedMultiplier;
+
+        public ZoneWeatherChangedEvent(int zoneId, WeatherType weatherType, float aggroRangeMultiplier, float moveSpeedMultiplier)
+        {
+            ZoneId = zoneId;
+            WeatherType = weatherType;
+            AggroRangeMultiplier = aggroRangeMultiplier;
+            MoveSpeedMultiplier = moveSpeedMultiplier;
         }
     }
 
@@ -539,6 +563,55 @@ namespace Empire2.Shared.Events
             KillerNetId = killerNetId;
             MobLevel = mobLevel;
             BaseXP = baseXP;
+        }
+    }
+
+    // ── Corpse Events ─────────────────────────────────────────
+
+    /// <summary>A player corpse was created at the death location.</summary>
+    public readonly struct PlayerCorpseCreatedEvent
+    {
+        public readonly uint PlayerNetId;
+        public readonly uint CorpseNetId;
+        public readonly float DeathPosX, DeathPosY, DeathPosZ;
+
+        public PlayerCorpseCreatedEvent(uint playerNetId, uint corpseNetId, float x, float y, float z)
+        {
+            PlayerNetId = playerNetId;
+            CorpseNetId = corpseNetId;
+            DeathPosX = x;
+            DeathPosY = y;
+            DeathPosZ = z;
+        }
+    }
+
+    /// <summary>All items recovered from a player corpse.</summary>
+    public readonly struct CorpseRecoveredEvent
+    {
+        public readonly uint PlayerNetId;
+        public readonly uint CorpseNetId;
+
+        public CorpseRecoveredEvent(uint playerNetId, uint corpseNetId)
+        {
+            PlayerNetId = playerNetId;
+            CorpseNetId = corpseNetId;
+        }
+    }
+
+    /// <summary>A player's bind point was updated (via Soulbinder NPC).</summary>
+    public readonly struct BindPointChangedEvent
+    {
+        public readonly uint PlayerNetId;
+        public readonly int ZoneId;
+        public readonly float PosX, PosY, PosZ;
+
+        public BindPointChangedEvent(uint playerNetId, int zoneId, float x, float y, float z)
+        {
+            PlayerNetId = playerNetId;
+            ZoneId = zoneId;
+            PosX = x;
+            PosY = y;
+            PosZ = z;
         }
     }
 }

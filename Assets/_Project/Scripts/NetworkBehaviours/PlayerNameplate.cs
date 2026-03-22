@@ -1,4 +1,5 @@
 using Mirror;
+using Empire2.Shared.Data;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -49,11 +50,25 @@ namespace Empire2.NetworkBehaviours
             outline.effectDistance = new Vector2(1, -1);
         }
 
+        // Cached to avoid per-frame string allocation
+        private string cachedDisplayName;
+        private int cachedLevel;
+        private ClassType cachedClass;
+
         private void LateUpdate()
         {
             if (nameText == null || playerCharacter == null) return;
 
-            nameText.text = $"{playerCharacter.characterName}\nLv{playerCharacter.level} {playerCharacter.classType}";
+            // Only rebuild string when data changes
+            if (cachedDisplayName != playerCharacter.characterName ||
+                cachedLevel != playerCharacter.level ||
+                cachedClass != playerCharacter.classType)
+            {
+                cachedDisplayName = playerCharacter.characterName;
+                cachedLevel = playerCharacter.level;
+                cachedClass = playerCharacter.classType;
+                nameText.text = $"{cachedDisplayName}\nLv{cachedLevel} {cachedClass}";
+            }
 
             // Billboard — face camera
             if (Camera.main != null && nameplateCanvas != null)

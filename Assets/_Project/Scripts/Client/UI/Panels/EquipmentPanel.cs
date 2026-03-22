@@ -16,7 +16,6 @@ namespace Empire2.Client.UI.Panels
     public class EquipmentPanel : UIPanel
     {
         [Header("Equipment")]
-        [SerializeField] private ItemDatabase itemDatabase;
         [SerializeField] private EquipSlotUI[] equipSlotUIs;
         [SerializeField] private Text statsText;
 
@@ -62,7 +61,7 @@ namespace Empire2.Client.UI.Panels
             if (!gameObject.activeSelf) return;
 
             var service = ClientInventoryService.Instance;
-            if (service == null || itemDatabase == null) return;
+            if (service == null || GameDatabases.Instance.itemDatabase == null) return;
 
             if (equipSlotUIs != null)
             {
@@ -70,7 +69,7 @@ namespace Empire2.Client.UI.Panels
                 {
                     if (slotUI == null) continue;
                     int itemId = service.EquippedItemIds[(int)slotUI.Slot];
-                    var def = itemId >= 0 ? itemDatabase.GetItem(itemId) : null;
+                    var def = itemId >= 0 ? GameDatabases.Instance.itemDatabase.GetItem(itemId) : null;
                     slotUI.SetItem(def);
                 }
             }
@@ -80,14 +79,14 @@ namespace Empire2.Client.UI.Panels
 
         private void UpdateStatsDisplay(ClientInventoryService service)
         {
-            if (statsText == null || itemDatabase == null) return;
+            if (statsText == null || GameDatabases.Instance.itemDatabase == null) return;
 
             var totalStats = new CharacterStats();
             for (int i = 0; i < 22; i++)
             {
                 int itemId = service.EquippedItemIds[i];
                 if (itemId < 0) continue;
-                var def = itemDatabase.GetItem(itemId);
+                var def = GameDatabases.Instance.itemDatabase.GetItem(itemId);
                 if (def == null) continue;
                 totalStats = totalStats + def.statBonuses;
             }

@@ -15,9 +15,6 @@ namespace Empire2.NetworkBehaviours
     /// </summary>
     public class PlayerResources : NetworkBehaviour
     {
-        [Header("Config")]
-        [SerializeField] private GameConfig gameConfig;
-
         [SyncVar] public int maxHP;
         [SyncVar] public int currentHP;
         [SyncVar] public int maxMana;
@@ -36,6 +33,7 @@ namespace Empire2.NetworkBehaviours
         private float regenTimer;
         private EntityStateMachine stateMachine;
         private PlayerCharacter playerCharacter;
+        private GameConfig cachedConfig;
 
         private void Awake()
         {
@@ -46,6 +44,7 @@ namespace Empire2.NetworkBehaviours
         public override void OnStartServer()
         {
             base.OnStartServer();
+            cachedConfig = GameDatabases.Instance?.gameConfig;
             EventBus.Subscribe<ServerTickEvent>(OnServerTick);
         }
 
@@ -55,6 +54,7 @@ namespace Empire2.NetworkBehaviours
             base.OnStopServer();
         }
 
+        [Server]
         public void Initialize(CharacterResources resources)
         {
             maxHP = resources.MaxHP;
@@ -124,10 +124,10 @@ namespace Empire2.NetworkBehaviours
         private void ServerRegenTick(float deltaTime)
         {
             if (!IsAlive) return;
-            if (gameConfig == null) return;
+            if (cachedConfig == null) return;
 
             regenTimer += deltaTime;
-            if (regenTimer < gameConfig.regenTickInterval) return;
+            if (regenTimer < cachedConfig.regenTickInterval) return;
             regenTimer = 0f;
 
             if (stateMachine == null) return;
@@ -139,21 +139,21 @@ namespace Empire2.NetworkBehaviours
 
             if (state == EntityState.Sitting)
             {
-                hpRegen = gameConfig.sittingHPRegen;
-                manaRegen = gameConfig.sittingManaRegen;
-                endRegen = gameConfig.sittingEndRegen;
+                hpRegen = cachedConfig.sittingHPRegen;
+                manaRegen = cachedConfig.sittingManaRegen;
+                endRegen = cachedConfig.sittingEndRegen;
             }
             else if (state == EntityState.Combat || state == EntityState.Casting)
             {
-                hpRegen = gameConfig.combatHPRegen;
-                manaRegen = gameConfig.combatManaRegen;
-                endRegen = gameConfig.combatEndRegen;
+                hpRegen = cachedConfig.combatHPRegen;
+                manaRegen = cachedConfig.combatManaRegen;
+                endRegen = cachedConfig.combatEndRegen;
             }
             else
             {
-                hpRegen = gameConfig.standingHPRegen;
-                manaRegen = gameConfig.standingManaRegen;
-                endRegen = gameConfig.standingEndRegen;
+                hpRegen = cachedConfig.standingHPRegen;
+                manaRegen = cachedConfig.standingManaRegen;
+                endRegen = cachedConfig.standingEndRegen;
             }
 
             // Apply regen (ModifyHP/Mana/End auto-clamp at max)

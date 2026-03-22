@@ -19,10 +19,7 @@ public static class CharSelectSceneSetup
         cam.clearFlags = CameraClearFlags.SolidColor;
         cam.backgroundColor = new Color(0.05f, 0.04f, 0.08f);
 
-        // EventSystem
-        var es = new GameObject("EventSystem");
-        es.AddComponent<UnityEngine.EventSystems.EventSystem>();
-        es.AddComponent<UnityEngine.EventSystems.StandaloneInputModule>();
+        // EventSystem created at runtime by ClientStateManager (DontDestroyOnLoad).
 
         // Model spawn + light (for char create)
         var spawnPoint = new GameObject("ModelSpawnPoint");

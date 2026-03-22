@@ -10,7 +10,7 @@ public static class WireAnimatorToScene
     {
         var scene = EditorSceneManager.OpenScene("Assets/_Project/Scenes/CharacterSelect.unity");
 
-        var createUI = Object.FindObjectOfType<Empire2.Client.UI.CharacterCreateUI>();
+        var createUI = Object.FindFirstObjectByType<Empire2.Client.UI.CharacterCreateUI>();
         if (createUI == null)
         {
             Debug.LogError("[WireAnimator] CharacterCreateUI not found!");

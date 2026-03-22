@@ -85,6 +85,20 @@ namespace Empire2.Shared.Events
         /// </summary>
         public static void Clear()
         {
+            if (isDispatching)
+            {
+                // Defer clear until dispatch completes — prevents IndexOutOfRange during iteration
+                pendingOps.Clear();
+                pendingPublishes.Clear();
+                pendingPublishes.Enqueue(() =>
+                {
+                    subscribers.Clear();
+                    pendingOps.Clear();
+                    pendingPublishes.Clear();
+                });
+                return;
+            }
+
             subscribers.Clear();
             pendingOps.Clear();
             pendingPublishes.Clear();

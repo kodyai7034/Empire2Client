@@ -20,6 +20,7 @@ MonoBehaviour:
     stamina: 109
     agility: 83
     dexterity: 75
+    intelligence: 0
     wisdom: 60
     charisma: 40
   baseHP: 45
@@ -33,4 +34,16 @@ MonoBehaviour:
   bonusStatPoints: 20
   spawnPosition: {x: 0, y: 0, z: 0}
   spawnRotationY: 0
+  startingZoneId: 0
   modelPrefab: {fileID: 0}
+  classModelOverrides:
+  - classType: 0
+    modelPrefab: {fileID: 5375989627927621093, guid: 8cb51197e9d9ef749831903347a548e3, type: 3}
+  - classType: 4
+    modelPrefab: {fileID: 5375989627927621093, guid: 8cb51197e9d9ef749831903347a548e3, type: 3}
+  - classType: 15
+    modelPrefab: {fileID: 5375989627927621093, guid: 8cb51197e9d9ef749831903347a548e3, type: 3}
+  - classType: 14
+    modelPrefab: {fileID: 5375989627927621093, guid: 8cb51197e9d9ef749831903347a548e3, type: 3}
+  - classType: 9
+    modelPrefab: {fileID: 2298774261831314342, guid: f75ec19736fd1d54ca7792e81bb16f3e, type: 3}

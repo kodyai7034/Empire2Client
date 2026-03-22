@@ -20,6 +20,7 @@ MonoBehaviour:
     stamina: 65
     agility: 90
     dexterity: 75
+    intelligence: 0
     wisdom: 83
     charisma: 60
   baseHP: 25
@@ -33,4 +34,22 @@ MonoBehaviour:
   bonusStatPoints: 30
   spawnPosition: {x: 0, y: 0, z: 0}
   spawnRotationY: 0
+  startingZoneId: 0
   modelPrefab: {fileID: 0}
+  classModelOverrides:
+  - classType: 0
+    modelPrefab: {fileID: 5976891280343535400, guid: 13c8e5ab101d7a94a9e80d52acda56b0, type: 3}
+  - classType: 4
+    modelPrefab: {fileID: 5976891280343535400, guid: 13c8e5ab101d7a94a9e80d52acda56b0, type: 3}
+  - classType: 8
+    modelPrefab: {fileID: 1741038871501932264, guid: 2a971d5810518ed458d41cc46d5be51f, type: 3}
+  - classType: 11
+    modelPrefab: {fileID: 4242006449993024069, guid: b3ff0c8eabd8ec647bf4aecf2c5d2c74, type: 3}
+  - classType: 12
+    modelPrefab: {fileID: 4242006449993024069, guid: b3ff0c8eabd8ec647bf4aecf2c5d2c74, type: 3}
+  - classType: 10
+    modelPrefab: {fileID: 4242006449993024069, guid: b3ff0c8eabd8ec647bf4aecf2c5d2c74, type: 3}
+  - classType: 13
+    modelPrefab: {fileID: 4242006449993024069, guid: b3ff0c8eabd8ec647bf4aecf2c5d2c74, type: 3}
+  - classType: 1
+    modelPrefab: {fileID: 4242006449993024069, guid: b3ff0c8eabd8ec647bf4aecf2c5d2c74, type: 3}

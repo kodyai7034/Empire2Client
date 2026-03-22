@@ -20,8 +20,6 @@ namespace Empire2.NetworkBehaviours
         [Server]
         private void OnTriggerEnter(Collider other)
         {
-            if (!isServer) return;
-
             var identity = other.GetComponentInParent<NetworkIdentity>();
             if (identity == null) return;
 
@@ -32,7 +30,9 @@ namespace Empire2.NetworkBehaviours
             if (conn == null) return;
 
             EventBus.Publish(new ZoneTransitionRequestEvent(
-                conn.connectionId, destinationZoneId, destinationPosition, destinationRotation));
+                conn.connectionId, destinationZoneId,
+                destinationPosition.x, destinationPosition.y, destinationPosition.z,
+                destinationRotation));
         }
     }
 }

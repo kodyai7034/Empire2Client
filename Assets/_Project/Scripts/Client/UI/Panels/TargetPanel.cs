@@ -33,8 +33,6 @@ namespace Empire2.Client.UI.Panels
         protected override void Awake()
         {
             base.Awake();
-            // Subscribe in Awake, not Start — Start doesn't run on inactive GameObjects.
-            // TargetPanel starts hidden and needs to receive events to Show() itself.
             EventBus.Subscribe<EntityTargetedEvent>(OnEntityTargeted);
             EventBus.Subscribe<EntityTargetClearedEvent>(OnEntityTargetCleared);
         }

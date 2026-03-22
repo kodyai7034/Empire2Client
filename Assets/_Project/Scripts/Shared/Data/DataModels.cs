@@ -11,6 +11,29 @@ namespace Empire2.Shared.Data
         public float PosX, PosY, PosZ;
         public float RotationY;
         public int ZoneId;
+
+        // Bind point (respawn location). Defaults to (0,0,0) = use race spawn.
+        public float BindX, BindY, BindZ;
+        public int BindZoneId;
+    }
+
+    /// <summary>
+    /// Database record for a persisted player corpse.
+    /// Player corpses survive server restarts; mob corpses do not.
+    /// </summary>
+    public class CorpseRecord
+    {
+        public int Id;
+        public int CharacterId;
+        public string AccountUuid;
+        public string CharacterName;
+        public string InventoryJson;
+        public string EquipmentJson;
+        public float PosX, PosY, PosZ;
+        public int ZoneId;
+        public string CreatedAt;  // ISO 8601 timestamp
+        public string DecayAt;    // ISO 8601 timestamp
+        public bool IsRecovered;
     }
 
     [Serializable]
@@ -69,7 +92,7 @@ namespace Empire2.Shared.Data
                 Stats = Stats,
                 Resources = Resources,
                 Resists = Resists,
-                Position = Position,
+                Position = Position, // BindPoint fields are inside Position (value type copy)
                 Gold = Gold,
                 InventoryJson = InventoryJson,
                 EquipmentJson = EquipmentJson,

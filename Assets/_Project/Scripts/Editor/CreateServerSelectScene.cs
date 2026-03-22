@@ -17,10 +17,7 @@ public static class CreateServerSelectScene
         cam.clearFlags = CameraClearFlags.SolidColor;
         cam.backgroundColor = new Color(0.05f, 0.05f, 0.12f);
 
-        // EventSystem
-        var esObj = new GameObject("EventSystem");
-        esObj.AddComponent<UnityEngine.EventSystems.EventSystem>();
-        esObj.AddComponent<UnityEngine.EventSystems.StandaloneInputModule>();
+        // EventSystem created at runtime by ClientStateManager (DontDestroyOnLoad).
 
         // Canvas
         var canvasObj = new GameObject("ServerSelect Canvas");

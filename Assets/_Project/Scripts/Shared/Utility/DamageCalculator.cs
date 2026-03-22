@@ -8,7 +8,8 @@ namespace Empire2.Shared.Utility
     /// </summary>
     public static class DamageCalculator
     {
-        private static readonly Random Rng = new Random();
+        [ThreadStatic] private static Random _rng;
+        private static Random Rng => _rng ??= new Random();
 
         /// <summary>
         /// Calculate melee auto-attack damage.

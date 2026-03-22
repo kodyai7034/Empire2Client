@@ -9,7 +9,7 @@ public static class WireSupabase
     {
         var scene = EditorSceneManager.OpenScene("Assets/_Project/Scenes/Boot.unity");
 
-        var gnm = Object.FindObjectOfType<Empire2.GameNetworkManager>();
+        var gnm = Object.FindFirstObjectByType<Empire2.GameNetworkManager>();
         if (gnm == null)
         {
             Debug.LogError("[WireSupabase] GameNetworkManager not found!");

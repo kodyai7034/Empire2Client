@@ -17,17 +17,17 @@ namespace Empire2.NetworkBehaviours
         public float SurfaceY => waterSurfaceY;
         public float SwimThreshold => swimDepthThreshold;
 
-        [Server]
         private void OnTriggerEnter(Collider other)
         {
+            if (!NetworkServer.active) return;
             var playerMovement = other.GetComponentInParent<PlayerMovement>();
             if (playerMovement != null)
                 playerMovement.EnterWater(this);
         }
 
-        [Server]
         private void OnTriggerExit(Collider other)
         {
+            if (!NetworkServer.active) return;
             var playerMovement = other.GetComponentInParent<PlayerMovement>();
             if (playerMovement != null)
                 playerMovement.ExitWater();

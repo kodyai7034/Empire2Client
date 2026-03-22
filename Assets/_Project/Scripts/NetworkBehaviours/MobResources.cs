@@ -23,6 +23,9 @@ namespace Empire2.NetworkBehaviours
         [Server]
         public void Initialize(MobDefinition def)
         {
+            // Mobs pass stamina/wisdom as both current and base — intentional.
+            // This makes the stat bonus term zero: (stamina - baseStamina) * 2 = 0.
+            // Mob HP is tuned purely via baseHP + hpPerLevel, not stat allocation.
             syncMaxHP = StatCalculator.CalculateMaxHP(
                 def.baseHP, def.level, def.hpPerLevel,
                 def.baseStats.stamina, def.baseStats.stamina);

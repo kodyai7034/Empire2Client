@@ -25,11 +25,14 @@ namespace Empire2.NetworkBehaviours
     {
         public static LootManager Instance { get; private set; }
 
-        [SerializeField] private float corpseLootDespawnTime = 300f; // 5 minutes
+        [SerializeField] private float corpseLootDespawnTime = 300f; // fallback if GameConfig not loaded
         [SerializeField] private float lootRange = 10f; // Max distance to loot a corpse
 
         private readonly Dictionary<uint, List<LootItem>> corpseLoot = new();
         private readonly Dictionary<uint, float> corpseTimers = new();
+
+        // Player corpse ownership: corpseNetId → ownerCharacterId (only owner can loot)
+        private readonly Dictionary<uint, int> playerCorpseOwners = new();
 
         public float LootRange => lootRange;
 
@@ -102,8 +105,34 @@ namespace Empire2.NetworkBehaviours
             }
 
             corpseLoot[mobNetId] = items;
-            corpseTimers[mobNetId] = corpseLootDespawnTime;
-            Debug.Log($"[LootManager] Generated {items.Count} loot items for mob netId={mobNetId}");
+            float decayTime = GameDatabases.Instance?.gameConfig?.mobCorpseDecaySeconds ?? corpseLootDespawnTime;
+            corpseTimers[mobNetId] = decayTime;
+            Debug.Log($"[LootManager] Generated {items.Count} loot items for mob netId={mobNetId} (decay={decayTime}s)");
+        }
+
+        /// <summary>
+        /// Register loot items for a player corpse. Only the owner can loot these.
+        /// Called by CorpseManager when a player corpse is created.
+        /// </summary>
+        public void RegisterPlayerCorpseLoot(uint corpseNetId, int ownerCharacterId, List<LootItem> items)
+        {
+            corpseLoot[corpseNetId] = items;
+            playerCorpseOwners[corpseNetId] = ownerCharacterId;
+            // No despawn timer — player corpses are managed by CorpseManager
+            Debug.Log($"[LootManager] Registered {items.Count} items on player corpse netId={corpseNetId} for charId={ownerCharacterId}");
+        }
+
+        /// <summary>
+        /// Check if a player has permission to loot a corpse.
+        /// Player corpses: only the owner. Mob corpses: killer or group.
+        /// </summary>
+        public bool CanPlayerLoot(uint corpseNetId, int characterId)
+        {
+            if (playerCorpseOwners.TryGetValue(corpseNetId, out int ownerId))
+                return ownerId == characterId;
+
+            // Mob corpse — currently anyone can loot (group loot is a future enhancement)
+            return true;
         }
 
         public bool HasLoot(uint mobNetId)
@@ -161,9 +190,8 @@ namespace Empire2.NetworkBehaviours
             item.Looted = true;
             items[index] = item;
 
-            if (!HasLoot(mobNetId))
-                ClearLoot(mobNetId);
-
+            // Don't ClearLoot here — caller may need ReturnLootItem if AddItem fails.
+            // Cleanup happens via CleanupIfEmpty after successful loot, or despawn timer.
             return true;
         }
 
@@ -182,10 +210,24 @@ namespace Empire2.NetworkBehaviours
             items[index] = item;
         }
 
+        /// <summary>Remove corpse loot entry if all items have been looted.</summary>
+        public void CleanupIfEmpty(uint corpseNetId, uint playerNetId = 0)
+        {
+            if (!HasLoot(corpseNetId))
+            {
+                // If this was a player corpse, publish recovery event for CorpseManager
+                if (playerCorpseOwners.ContainsKey(corpseNetId))
+                    EventBus.Publish(new CorpseRecoveredEvent(playerNetId, corpseNetId));
+
+                ClearLoot(corpseNetId);
+            }
+        }
+
         public void ClearLoot(uint mobNetId)
         {
             corpseLoot.Remove(mobNetId);
             corpseTimers.Remove(mobNetId);
+            playerCorpseOwners.Remove(mobNetId);
         }
 
         // ── Despawn Timers ───────────────────────────────────────

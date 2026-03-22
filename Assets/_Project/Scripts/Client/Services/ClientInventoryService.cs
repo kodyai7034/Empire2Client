@@ -43,10 +43,7 @@ namespace Empire2.Client.Services
             EquippedItemIds = new int[22];
             for (int i = 0; i < 22; i++)
                 EquippedItemIds[i] = -1;
-        }
 
-        private void Start()
-        {
             NetworkClient.RegisterHandler<InventorySyncMessage>(HandleInventorySync);
             NetworkClient.RegisterHandler<InventorySlotUpdateMessage>(HandleSlotUpdate);
             NetworkClient.RegisterHandler<EquipmentSyncMessage>(HandleEquipmentSync);

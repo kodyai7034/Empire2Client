@@ -73,6 +73,16 @@ namespace Empire2.Client
                 return;
             }
 
+            // Clean up stale gameplay UI from previous Play sessions or legacy scene data.
+            foreach (var staleCanvas in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+            {
+                if (staleCanvas.gameObject.name == "GameplayUI Canvas")
+                {
+                    Debug.Log("[GameplayUI] Destroying stale GameplayUI Canvas.");
+                    Destroy(staleCanvas.gameObject);
+                }
+            }
+
             Debug.Log("[GameplayUI] Creating gameplay UI...");
 
             // Canvas
@@ -92,7 +102,7 @@ namespace Empire2.Client
             // Managers
             gameplayCanvas.AddComponent<UIManager>();
             gameplayCanvas.AddComponent<ChatWindowManager>();
-            gameplayCanvas.AddComponent<CombatLogBridge>();
+            // CombatLogBridge deleted — server sends combat text via ChatMessage (Constitution XIV)
             gameplayCanvas.AddComponent<AbilityUIService>();
             EnsureQuestService();
 
@@ -156,6 +166,7 @@ namespace Empire2.Client
                 new Vector2(10f, -10f), new Vector2(240f, 170f));
 
             var hudComp = panel.AddComponent<HUDPanel>();
+            ConfigurePanel(hudComp, "hud", "Player HUD");
             CreateTitleBar(panel.transform, "Player HUD");
             var content = CreateContentArea(panel.transform, 24f);
 
@@ -215,6 +226,7 @@ namespace Empire2.Client
                 new Vector2(0f, -10f), new Vector2(250f, 80f));
 
             var targetComp = panel.AddComponent<TargetPanel>();
+            ConfigurePanel(targetComp, "target", "Target");
             CreateTitleBar(panel.transform, "Target");
             var content = CreateContentArea(panel.transform, 24f);
 
@@ -248,6 +260,7 @@ namespace Empire2.Client
             panel.AddComponent<Image>().color = new Color(0.05f, 0.05f, 0.1f, 0.85f);
 
             var hotbarComp = panel.AddComponent<HotbarPanel>();
+            ConfigurePanel(hotbarComp, "hotbar", "Hotbar");
 
             var slotNames = new Text[8];
             var slotKeybinds = new Text[8];
@@ -357,6 +370,7 @@ namespace Empire2.Client
             panel.AddComponent<Image>().color = new Color(0.05f, 0.05f, 0.1f, 0.9f);
 
             var castBarComp = panel.AddComponent<CastBarPanel>();
+            ConfigurePanel(castBarComp, "castbar", "Cast Bar");
 
             // Spell name text
             var nameTxt = new GameObject("Spell Name");
@@ -427,6 +441,7 @@ namespace Empire2.Client
                 new Vector2(-10f, 0f), new Vector2(340f, 400f));
 
             questLogPanel = panel.AddComponent<QuestLogPanel>();
+            ConfigurePanel(questLogPanel, "questlog", "Quest Log");
             var questLogComp = questLogPanel;
             CreateTitleBar(panel.transform, "Quest Log (Q)");
             var content = CreateContentArea(panel.transform, 24f);
@@ -550,7 +565,19 @@ namespace Empire2.Client
             rect.anchoredPosition = position;
             rect.sizeDelta = size;
             obj.AddComponent<Image>().color = new Color(0.05f, 0.05f, 0.1f, 0.85f);
+
+            // Store panelId for UIPanel to pick up — set via SetPrivateField after AddComponent<T>()
+            // Tag the object so the caller can apply it after adding the panel subclass
+            obj.name = name; // UIPanel falls back to gameObject.name if panelId empty
+
             return obj;
+        }
+
+        /// <summary>Set panelId and panelTitle on a UIPanel subclass after AddComponent.</summary>
+        private static void ConfigurePanel(Empire2.Client.UI.Core.UIPanel panel, string panelId, string title)
+        {
+            SetPrivateField(panel, "panelId", panelId);
+            SetPrivateField(panel, "panelTitle", title);
         }
 
         private static GameObject CreateTitleBar(Transform parent, string title)

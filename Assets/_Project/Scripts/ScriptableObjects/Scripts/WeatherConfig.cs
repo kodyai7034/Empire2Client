@@ -17,8 +17,8 @@ namespace Empire2.ScriptableObjects
     public struct WeatherGameplayEffect
     {
         public WeatherType weatherType;
-        [Range(0f, 1f)] public float aggroRangeMultiplier;
-        [Range(0f, 1f)] public float moveSpeedMultiplier;
+        [Range(0.1f, 2f)] public float aggroRangeMultiplier;
+        [Range(0.1f, 2f)] public float moveSpeedMultiplier;
     }
 
     /// <summary>
@@ -37,14 +37,21 @@ namespace Empire2.ScriptableObjects
         [Header("Gameplay Effects (optional)")]
         public WeatherGameplayEffect[] gameplayEffects;
 
+        /// <summary>No-effect sentinel: multipliers at 1.0 (identity).</summary>
+        private static readonly WeatherGameplayEffect NoEffect = new()
+        {
+            aggroRangeMultiplier = 1f,
+            moveSpeedMultiplier = 1f
+        };
+
         public WeatherGameplayEffect GetEffect(WeatherType type)
         {
-            if (gameplayEffects == null) return default;
+            if (gameplayEffects == null) return NoEffect;
             foreach (var e in gameplayEffects)
             {
                 if (e.weatherType == type) return e;
             }
-            return default;
+            return NoEffect;
         }
     }
 }

@@ -20,6 +20,10 @@ namespace Empire2.ScriptableObjects
         public int minNameLength = 3;
         public int maxNameLength = 20;
 
+        [Header("Animation")]
+        [Tooltip("Shared animator controller for all player race models.")]
+        public RuntimeAnimatorController playerAnimatorController;
+
         [Header("Movement")]
         public float moveSpeed = 6f;
         public float jumpForce = 8f;
@@ -31,6 +35,14 @@ namespace Empire2.ScriptableObjects
         [Header("Combat")]
         public float meleeRange = 3f;
         public float respawnDelay = 10f;
+
+        [Header("Corpse")]
+        [Tooltip("Player corpse decay time in seconds. Default 7 days = 604800.")]
+        public float playerCorpseDecaySeconds = 604800f;
+        [Tooltip("Mob corpse decay time in seconds. Default 5 minutes = 300.")]
+        public float mobCorpseDecaySeconds = 300f;
+        [Tooltip("Range at which players can interact with corpses.")]
+        public float corpseInteractionRange = 10f;
 
         [Header("Interest Management")]
         public float visRange = 100f;

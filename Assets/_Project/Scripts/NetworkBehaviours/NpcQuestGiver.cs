@@ -16,7 +16,6 @@ namespace Empire2.NetworkBehaviours
     {
         [Header("NPC Config")]
         [SerializeField] private string npcId;
-        [SerializeField] private QuestDatabase questDatabase;
         [SerializeField] private float interactionRange = 10f;
 
         private Transform cachedNameplate;
@@ -41,9 +40,9 @@ namespace Empire2.NetworkBehaviours
             var available = new List<QuestOfferInfo>();
             var completable = new List<int>();
 
-            if (questDatabase?.quests != null)
+            if (GameDatabases.Instance.questDatabase?.quests != null)
             {
-                foreach (var quest in questDatabase.quests)
+                foreach (var quest in GameDatabases.Instance.questDatabase.quests)
                 {
                     if (quest == null) continue;
 
@@ -89,7 +88,7 @@ namespace Empire2.NetworkBehaviours
             if (!IsInRange(sender.identity.transform)) return;
 
             // Validate this NPC actually offers this quest
-            var quest = questDatabase?.GetQuest(questId);
+            var quest = GameDatabases.Instance.questDatabase?.GetQuest(questId);
             if (quest == null || quest.giverNpcId != npcId) return;
 
             var tracker = sender.identity.GetComponent<QuestTracker>();
@@ -112,7 +111,7 @@ namespace Empire2.NetworkBehaviours
             if (sender?.identity == null) return;
             if (!IsInRange(sender.identity.transform)) return;
 
-            var quest = questDatabase?.GetQuest(questId);
+            var quest = GameDatabases.Instance.questDatabase?.GetQuest(questId);
             if (quest == null || quest.turnInNpcId != npcId) return;
 
             var tracker = sender.identity.GetComponent<QuestTracker>();

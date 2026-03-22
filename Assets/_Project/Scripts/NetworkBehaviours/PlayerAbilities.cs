@@ -24,13 +24,6 @@ namespace Empire2.NetworkBehaviours
     public class PlayerAbilities : NetworkBehaviour
     {
         /// <summary>
-        /// Reference to the shared ability database. Set on the Player prefab in Inspector.
-        /// Both server and client use this to resolve ability indices to definitions.
-        /// </summary>
-        [Header("Shared Ability Database (set on prefab)")]
-        [SerializeField] private AbilityDatabase abilityDatabase;
-
-        /// <summary>
         /// Synced list of ability indices into AbilityDatabase.
         /// Server populates on spawn; clients read for UI and input.
         /// </summary>
@@ -100,7 +93,7 @@ namespace Empire2.NetworkBehaviours
         {
             knownAbilityIds.Clear();
 
-            if (classDef == null || classDef.startingAbilities == null || abilityDatabase == null)
+            if (classDef == null || classDef.startingAbilities == null || GameDatabases.Instance.abilityDatabase == null)
             {
                 knownAbilities = new AbilityDefinition[0];
                 Debug.LogWarning("[PlayerAbilities] No class definition, abilities, or database.");
@@ -109,7 +102,7 @@ namespace Empire2.NetworkBehaviours
 
             foreach (var ability in classDef.startingAbilities)
             {
-                int index = abilityDatabase.GetIndex(ability);
+                int index = GameDatabases.Instance.abilityDatabase.GetIndex(ability);
                 if (index >= 0)
                     knownAbilityIds.Add(index);
                 else
@@ -127,7 +120,7 @@ namespace Empire2.NetworkBehaviours
         /// </summary>
         private void ResolveAbilities()
         {
-            if (abilityDatabase == null)
+            if (GameDatabases.Instance.abilityDatabase == null)
             {
                 knownAbilities = new AbilityDefinition[0];
                 return;
@@ -136,7 +129,7 @@ namespace Empire2.NetworkBehaviours
             knownAbilities = new AbilityDefinition[knownAbilityIds.Count];
             for (int i = 0; i < knownAbilityIds.Count; i++)
             {
-                knownAbilities[i] = abilityDatabase.GetAbility(knownAbilityIds[i]);
+                knownAbilities[i] = GameDatabases.Instance.abilityDatabase.GetAbility(knownAbilityIds[i]);
             }
         }
 
@@ -282,7 +275,7 @@ namespace Empire2.NetworkBehaviours
             EventBus.Publish(new SpellCastStartEvent(netId, ability.abilityName, castTime, targetNetId));
 
             // Sync cast bar to casting player
-            TargetRpcShowCastBar(connectionToClient, ability.abilityName, castTime);
+            TargetRpcShowCastBar(connectionToClient, ability.abilityName, castTime, targetNetId);
         }
 
         [Server]
@@ -316,15 +309,27 @@ namespace Empire2.NetworkBehaviours
         {
             var ability = knownAbilities[abilityIndex];
 
-            // Deduct resources
+            // Validate target exists before deducting resources (prevents mana drain on stale targets)
+            NetworkIdentity targetIdentity = null;
+            if (ability.targetType == AbilityTargetType.Self)
+            {
+                targetIdentity = netIdentity;
+            }
+            else if (!NetworkServer.spawned.TryGetValue(targetNetId, out targetIdentity))
+            {
+                TargetSendSystemMessage(connectionToClient, "Target no longer exists.");
+                return;
+            }
+
+            // Deduct resources (after target validation)
             DeductResources(ability);
 
             // Start cooldown
             if (ability.cooldownDuration > 0f)
                 cooldowns.StartCooldown(abilityIndex, ability.cooldownDuration);
 
-            // Execute effect based on type — all logic inline, no Server assembly dependency
-            if (!NetworkServer.spawned.TryGetValue(targetNetId, out var targetIdentity))
+            // Execute effect — targetIdentity is guaranteed non-null at this point
+            if (targetIdentity == null)
             {
                 if (ability.targetType != AbilityTargetType.Self)
                     return;
@@ -609,9 +614,9 @@ namespace Empire2.NetworkBehaviours
         // ── RPCs ───────────────────────────────────────────────────
 
         [TargetRpc]
-        private void TargetRpcShowCastBar(NetworkConnectionToClient target, string abilityName, float castTime)
+        private void TargetRpcShowCastBar(NetworkConnectionToClient target, string abilityName, float castTime, uint targetNetId)
         {
-            EventBus.Publish(new SpellCastStartEvent(netId, abilityName, castTime, castTargetNetId));
+            EventBus.Publish(new SpellCastStartEvent(netId, abilityName, castTime, targetNetId));
         }
 
         [TargetRpc]
@@ -637,10 +642,10 @@ namespace Empire2.NetworkBehaviours
         [ClientRpc]
         private void RpcPlayAbilityEffects(int abilityIndex, uint targetNetId)
         {
-            if (abilityDatabase == null || abilityIndex < 0 || abilityIndex >= abilityDatabase.Count)
+            if (GameDatabases.Instance.abilityDatabase == null || abilityIndex < 0 || abilityIndex >= GameDatabases.Instance.abilityDatabase.Count)
                 return;
 
-            var ability = abilityDatabase.GetAbility(abilityIndex);
+            var ability = GameDatabases.Instance.abilityDatabase.GetAbility(abilityIndex);
             if (ability == null) return;
 
             // Cast VFX on caster

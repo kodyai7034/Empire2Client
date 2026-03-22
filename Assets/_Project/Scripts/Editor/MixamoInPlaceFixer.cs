@@ -17,7 +17,10 @@ public static class MixamoInPlaceFixer
     {
         "idle.fbx",
         "standard_walk.fbx",
-        "slow_run.fbx"
+        "slow_run.fbx",
+        "left_strafe_walking.fbx",
+        "right_strafe_walking.fbx",
+        "walking_backwards.fbx"
     };
 
     [MenuItem("Empire2/Fix Mixamo In-Place Animations")]

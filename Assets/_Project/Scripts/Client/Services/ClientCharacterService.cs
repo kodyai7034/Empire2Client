@@ -30,10 +30,7 @@ namespace Empire2.Client.Services
             }
             Instance = this;
             DontDestroyOnLoad(gameObject);
-        }
 
-        private void Start()
-        {
             NetworkClient.RegisterHandler<CharacterListResponse>(HandleCharacterList);
             NetworkClient.RegisterHandler<CharacterCreateResponse>(HandleCreateResponse);
             NetworkClient.RegisterHandler<CharacterDeleteResponse>(HandleDeleteResponse);
